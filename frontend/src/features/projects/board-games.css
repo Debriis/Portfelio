@@ -1,0 +1,73 @@
+.board-item { position: absolute; transform: translate(-50%, -50%); font-family: 'Poppins', sans-serif; }
+.board-game .board-game-trigger, .board-project .board-project-trigger {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  min-width: 0; min-height: 0; transform: none; animation: none;
+  overflow: hidden; border-radius: 8px; background: #111;
+}
+.board-game-trigger img, .board-game-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; border-radius: inherit;
+}
+.board-project-trigger img { width: 100%; height: 100%; object-fit: contain; }
+.board-item > .board-item-category {
+  position: absolute; bottom: 100%; left: -30%; width: 160%; margin: 0 0 24px;
+  text-align: center; font-size: 12px; line-height: 18px; font-weight: 500; color: #e3e5dc;
+  opacity: 0; pointer-events: none; transition: opacity .22s ease;
+}
+.board-item > .board-item-caption {
+  position: absolute; top: 100%; left: -30%; width: 160%; padding-top: 20px;
+  text-align: center; color: #fff; pointer-events: none;
+}
+.identity > .board-item-category, .identity > .board-item-caption { display: block; }
+.identity > .board-item-category { max-width: none; }
+.board-item-title { position: relative; opacity: 0; transition: opacity .22s ease; }
+.board-item-title h2 {
+  position: relative; z-index: 1; font-family: 'Poppins', sans-serif; font-weight: 800;
+  font-size: 20px; line-height: 28px; text-transform: uppercase; color: var(--yellow);
+  margin: 0 0 9px; text-shadow: 1px 2px 0 #000;
+}
+.board-item-details { opacity: 0; visibility: hidden; transition: opacity .3s ease; }
+.board-item-details p { margin: 0 0 8px; }
+.board-item-description { font-size: calc(20px / var(--board-scale, 1)); line-height: calc(29px / var(--board-scale, 1)); font-weight: 500; }
+.board-game-meta, .board-game-status { font-size: calc(14px / var(--board-scale, 1)); line-height: calc(21px / var(--board-scale, 1)); color: #b4b9ac; }
+.board-game-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; }
+.board-game-actions > * {
+  font-family: 'Poppins', sans-serif; font-weight: 500;
+  font-size: calc(14px / var(--board-scale, 1)); line-height: calc(21px / var(--board-scale, 1)); padding: 0; border: 0; background: none;
+  color: #e7e6c7; text-decoration: underline; cursor: pointer; min-height: 22px;
+  white-space: nowrap; width: max-content;
+}
+.board-item[data-selected="true"] .board-game-actions > * { pointer-events: auto; }
+.board-item[data-selected="true"] > .board-item-category,
+.board-item[data-selected="true"] .board-item-title { opacity: 1; }
+.board-item[data-selected="true"] > .board-item-category {
+  font-size: calc(22px / var(--board-scale, 1)); line-height: calc(30px / var(--board-scale, 1));
+}
+.board-item[data-selected="true"] .board-item-details { opacity: 1; visibility: visible; transition-delay: .18s; }
+.board-item[data-selected="true"] > .board-item-caption {
+  width: min(calc(620px / var(--board-scale, 1)), calc(78vw / var(--board-scale, 1)));
+  left: 50%; transform: translateX(-50%);
+}
+.board-item[data-selected="true"] .board-item-title h2 {
+  font-size: calc(48px / var(--board-scale, 1)); line-height: calc(58px / var(--board-scale, 1));
+}
+@media (hover: hover) and (pointer: fine) {
+  .board-item:hover > .board-item-category, .board-item:hover .board-item-title { opacity: 1; }
+}
+.board[data-game-focused] .board-item[data-selected="false"],
+.board[data-game-focused] .identity { opacity: 0; pointer-events: none; }
+.gpu-active .board-game-video { visibility: hidden; }
+/* Hide DOM text paint without changing the color sampled by the renderer. */
+.gpu-active .board-item [data-crt-text] { -webkit-text-fill-color: transparent; text-shadow: none; }
+@media (max-width: 600px) {
+  .board-project { min-width: 100px; }
+  .board-item > .board-item-caption, .board-item > .board-item-category { width: 126%; left: -13%; }
+  .board-item[data-selected="true"] > .board-item-caption { width: calc(70vw / var(--board-scale, 1)); left: 50%; }
+  .board-item[data-selected="true"] .board-item-title h2 { font-size: calc(32px / var(--board-scale, 1)); line-height: calc(42px / var(--board-scale, 1)); }
+  .board-item[data-selected="true"] > .board-item-category { font-size: calc(18px / var(--board-scale, 1)); line-height: calc(26px / var(--board-scale, 1)); }
+  .board-item-description { font-size: calc(16px / var(--board-scale, 1)); line-height: calc(24px / var(--board-scale, 1)); }
+  .board-item > .board-item-category { margin-bottom: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-item-title, .board-item-details, .board-item > .board-item-category { transition: none; }
+}

@@ -4,6 +4,7 @@ import { safeUrl } from "../../services/api";
 const controls = [
   ["DRAG", "Look around the board"],
   ["WHEEL / PINCH / + −", "Zoom in and out"],
+  ["ZOOM INTO AN ITEM", "Zoom into a separate game to center it and reveal its text. Zoom out, drag away, or Escape to keep exploring. Ayush’s illustration expands to fill the screen."],
   ["ARROWS", "Move the board / change project"],
   ["ENTER / SPACE", "Open a project / Space returns"],
   ["ESC / BACKSPACE", "Return to the board"],

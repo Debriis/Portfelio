@@ -30,7 +30,7 @@ export function Identity({
           CLICK TO TUNE IN ↗
         </span>
       </button>
-      <h1>{profile.introduction}</h1>
+      <h1 className="sr-only">{profile.introduction}</h1>
       <p>{profile.supportingText}</p>
       <div className="identity-bottom">
         <span>GAMES / WEB / APPS</span>

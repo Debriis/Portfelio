@@ -99,3 +99,104 @@ Mouse/pen press now animates a separate visual zoom multiplier to 0.95 around th
 
 
 The later red/blue edge-glow experiment was reverted at the user’s request. The previous chromatic shader and intensity (0.0022) are restored; cursor motion and hold zoom are retained.
+
+### Stationary glass dots
+
+Separated immutable curved-glass coordinates from the picture coordinates deformed by drag. Phosphor dots, scanlines and glass clipping now use the immutable coordinates, so pull motion cannot displace the texture or rim. Browser drag/reset smoke check passed with WebGL error 0 and no console warnings/errors. Frontend TypeScript validation passed.
+
+### Rounded glass edge
+
+Replaced the shader's separate horizontal/vertical edge fades with one rounded aperture measured in glass pixels. The rim shading follows the same rounded distance, producing a soft continuous corner instead of a boxy inner edge. Curvature, chroma (0.0022), stationary dots/scanlines and all motion settings are unchanged. No colored edge glow was added. Frontend TypeScript and the full production build passed. After a full browser reload, WebGL2 reported error 0 with no console warnings/errors; artwork expansion, Escape return with focus restoration, board dragging and Home reset passed. Physical mobile and alternate-browser checks remain outstanding.
+
+![Rounded glass edge](screenshots/rounded-glass-edge.png)
+
+### Zoom into projects and themed details
+
+Inward wheel zoom over a project preview opens its details at 205% logical zoom. Keyboard zoom targets the screen center; pinch entry is deferred until all fingers release. Dragging and temporary press depth do not trigger entry. Returning keeps the camera and focus on the preview, and entry stays disabled until zooming below 180% or resetting Home. These thresholds live in `animations/settings.ts`.
+
+Each project can set `detailTheme` to `dark` (default), `paper`, or `mint` in `backend/src/data/portfolio.json`. The three samples use these themes in order. Detail artwork is larger, text uses contrasting colors, and the fixed frame/stickers remain in place. No personal or reference project content was added.
+
+Both TypeScript checks, all 11 existing tests and the production build passed. Browser checks verified wheel entry into the website sample, paper background, Escape/focus restoration, suppression of repeat entry, Home rearming, and Next navigation changing to the mint app theme. Physical pinch and pen testing remain outstanding.
+
+![Paper project stage](screenshots/project-paper-stage.png)
+
+### Zoom into the Ayush illustration
+
+The shared zoom-entry target now includes the central identity illustration. Inward zoom to 205% over it invokes the existing expansion animation, aligning the artwork to fill the fixed CRT. The same wheel, center-keyboard and deferred-pinch paths, rearming guard, reduced-motion handling, and original click/Escape behavior are retained. Frontend TypeScript and production build passed. A browser wheel gesture opened the expanded identity; the full-screen alignment and Escape return with focus restoration were verified. Physical pinch remains unverified.
+
+![Zoomed identity filling the CRT](screenshots/identity-zoom-fill.png)
+
+### Interactive Games video gallery
+
+The Games channel now renders a reusable data-driven `GameShowcaseCard` gallery instead of its single static detail image. Motion for React provides restrained card scaling, video-only cinematic zoom, a darkening overlay, and staggered details. Hover/focus/tap reveals remain inside the card; no new page or dialog is opened by a card reveal. The rest of the board and CRT are retained.
+
+The user confirmed that the supplied platformer MP4 and The Last Lullaby poster are separate games. The video uses the provisional title Untitled game and pending metadata; The Last Lullaby uses its supplied poster text and explicitly awaits gameplay/engine/technologies. A third card is a labeled placeholder. The original 6.36 MB, 1920 × 1080, 18.73-second clip was losslessly optimized for streaming metadata placement; encoded media integrity was verified. It loops as supplied, without claiming its endpoints form an invisible edit.
+
+Verification completed:
+
+- Both TypeScript checks and all 11 automated tests passed. Local-network permission was needed for the two API tests, as in earlier runs.
+- Final production build passed. One prior attempt hit Windows EPERM creating a generated Next.js directory; retry with filesystem permission succeeded.
+- Chromium preview played the MP4, muted, inline, and looping, with no console warnings/errors.
+- In-card reveal advanced the same video source from 12.19 to 13.16 seconds without pausing. Moving away collapsed the details while playback continued. The existing channel remained the only dialog and the URL stayed unchanged.
+- Tab focused the reveal control and exposed details while video playback continued. Pause/Play controls paused and resumed from the current position.
+- At a measured 390 × 844 viewport, the gallery used one column and document width stayed 390px. Scrolling the first card fully out of view paused its video at 3.26 seconds; scrolling back resumed around 3.51 seconds. The temporary viewport override was reset.
+- Poster, missing-video labels, and placeholder cards displayed correctly. A matching platformer poster was captured from the supplied clip.
+
+Physical touch tap, pen, OS-level reduced-motion, autoplay rejection, media-failure recovery and Safari/Firefox remain unverified. The code implements touch-specific tap toggling (including hybrid devices), reduced-motion poster-first/manual-play behavior, lazy source attachment, hidden-page pause, and poster/error fallback. See [GAMES.md](GAMES.md) for adding media and game data.
+
+![Games gallery default](screenshots/games-default.png)
+
+![Games gallery in-card reveal](screenshots/games-hover.png)
+
+### Separate game mesh and scroll-revealed captions (supersedes gallery)
+
+Removed the grouped Games gallery. Every game in the content array now has its own `boardPosition` and persistent preview on the original draggable mesh. Zoom entry centers only that game and reveals category, title, description, engine/technologies and optional controls **below** the media. Hover alone leaves labels hidden. Click/tap/keyboard focus can also frame an individual game; shortcut 1 frames the first game. Zoom-out, Escape, dragging away and Home restore exploration. There is no project dialog or route change for these game interactions.
+
+The WebGL scene now accepts live video textures and cached semantic-text textures, so captions/video receive the original curved glass and subtle chroma while the dots, frame, glass and stickers remain fixed. Video elements stay mounted across framing and text reveal. Nonselected items are hidden while a game is framed and their videos pause. The grouped-gallery screenshots above are historical.
+
+Browser verification covered three independent board previews; inward wheel entry into both the platformer and The Last Lullaby; readable captions below each; zero dialogs; continuous gameplay during selection; pause/play controls through curved-glass hit testing; zoom-out, Escape, drag-away and Home; shortcut 1; and pausing the platformer when the poster game is selected. GPU error stayed 0. At an actual 390 × 844 viewport the selected gameplay and caption fit without horizontal document overflow; board-size observation correctly reframed it when returning to desktop. The viewport override was reset. Physical touch/pinch, pen, reduced-motion OS settings, fallback rendering and non-Chromium browsers remain unverified in this update.
+
+Both TypeScript checks and all 12 tests passed, including new desktop/portrait camera-framing coverage. The final production build passed. One attempt encountered the previously observed Windows EPERM creating a generated Next.js folder; retry with filesystem permission succeeded.
+
+![Independent game board items](screenshots/separate-game-mesh.png)
+
+![Scroll-revealed game caption](screenshots/lullaby-scroll-reveal.png)
+# November 2, 2026 — content-following dots and new work
+
+- Changed dots to follow the board camera in WebGL and the canvas fallback. This supersedes the earlier stationary-dot behavior; glass curvature, scanlines, frame, and subtle chromatic tuning remain unchanged.
+- Added FRICKED as channel 4 with its official logo, repository, README-listed web app, and attendance/marks/timetable description.
+- Replaced the future-game placeholder with Chukandar, its official cover, itch.io link, and optimized user-supplied gameplay clip. Existing games remain separate.
+- Both TypeScript checks and all 12 automated tests passed. API tests required localhost networking outside the sandbox.
+- Production build passed. Browser checks showed WebGL error 0, dot camera translation changing after drag, scale reaching 2.2 during game framing, FRICKED details/links, and Chukandar playing muted/looping/inline while its text was visible. Other game previews paused during focused-game display.
+- Physical touch/pen, OS reduced-motion behavior, and cross-browser checks remain unverified for this update.
+
+
+## November 3, 2026 — remove samples and correct dot layering
+
+Removed the broadcast ticker, Internet Playground, and Pocket Pause. FRICKED and all three games remain. The scene framebuffer now retains content coverage in its alpha channel; the glass shader composites moving dots only behind that coverage. Separate alpha blending preserves transparent image and text edges. The DOM fallback texture is also below the picture. Both TypeScript checks, all 12 tests, and the production build passed. After a full browser reload, the board contained no ticker or removed sample cards, and WebGL reported error 0. Screenshot: screenshots/clean-board-background-dots.png.
+
+## November 3, 2026 — side-only color fringe
+
+Inspected the reference site's public CRT bundle: it uses weighted multichannel sampling for soft lateral color fringes, with radial distance controlling spread. Implemented an independent five-tap horizontal spectrum in our glass shader, gated only by horizontal screen position (outer 22% on each side, progressively stronger towards the edge). The added displacement has no vertical component or top/bottom trigger. Original chroma remains 0.0022; sideFringe is independently tunable at 0.032. Reduced motion disables the added fringe. No frame glow was added. This effect runs in WebGL; DOM fallback retains its existing subtle signal effect.
+
+Frontend TypeScript passed. Browser full reload showed GPU error 0, clean console, visible left/right content smearing and a sharp central illustration. Proof: screenshots/side-only-fringe.png. Physical mobile GPU performance and cross-browser behavior remain unverified.
+
+## November 4, 2026 — shared hover and opening composition
+
+Every board preview (Ayush, FRICKED, and all three games) now has a stronger, slower continuous hover shiver: 1.1 seconds, up to 3.5 CSS pixels, mouse/pen hover only, suppressed during press/drag and reduced motion. Hover reveals category above and title below. Clicking, keyboard activation, or deliberate inward zoom frames the item in the CRT and reveals description and existing links underneath; FRICKED no longer opens the old project dialog from the board or channel shortcut. Back and Escape restore the saved camera and focus the board. Game videos remain mounted.
+
+BoardItemCaption shares the labels and opening animation. A small original SVG burst sits behind the title only, expands and fades once over 0.9 seconds. Text receives a dark outline in the GPU renderer for readability during the burst. Dots remain behind scene content and side-only fringe tuning is preserved. Startup artwork remains unchanged.
+
+Both TypeScript checks and all 12 tests passed. The production build passed. Lint returned no errors, with existing React hook/ref warnings. Browser checks: all three item kinds opened inline, Back/Escape returned correctly, mouse hover reported an infinite 1.1-second animation, opening frames showed the title burst, selected Chukandar played while other video paused, WebGL error stayed 0, and a 390 x 844 viewport had no horizontal overflow. Responsive override was reset. Physical touch, pen and OS reduced-motion behavior remain unverified.
+
+Screenshots: screenshots/hover-labels-shiver.png, screenshots/fricked-shared-layout.png, screenshots/title-burst-opening.png, screenshots/shared-layout-mobile.png.
+
+## November 4, 2026 — Ayush exception and burst removal
+
+Removed the comic burst asset, title pop keyframes and special GPU burst handling at the user's request. Games and apps retain the reference-style composition: category above, preview centered, title and description below. The main Ayush illustration is excluded from those captions and once again opens its existing full-CRT illustration view. Continuous hover shiver remains on all board previews. Frontend TypeScript passed; browser checks confirmed the Ayush expansion and Escape return path.
+
+## November 4, 2026 — Poppins and simpler project controls
+
+Removed the project Back button. Escape, zoom-out, pinch-out and drag behavior remain. Self-hosted official Google Fonts Poppins Regular, Medium and ExtraBold with its OFL license. Project captions now use Poppins throughout: desktop title 48px, category 22px and description 20px, with smaller responsive sizes on mobile. No new decorations or content were added; the main Ayush view is unchanged. The CRT text cache now tracks font readiness so downloaded fonts replace its initial fallback raster.
+
+Frontend TypeScript and production build passed. Browser verified Poppins loaded, no .board-back element, WebGL error 0, and Escape return. At 390 x 844, enlarged text remained readable and horizontal overflow was false; viewport override reset. Screenshots: screenshots/poppins-project-no-back.png and screenshots/poppins-project-mobile.png.

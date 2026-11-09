@@ -22,6 +22,7 @@ export function ProjectView({
       aria-modal="true"
       aria-label={p?.title || "Project channel"}
       className="teletext project-view"
+      data-theme={p?.detailTheme || "dark"}
     >
       <div className="teletext-header">
         <span>AYUSH / CH {p ? String(p.channel).padStart(3, "0") : "---"}</span>
@@ -36,7 +37,7 @@ export function ProjectView({
         p && (
           <div className="project-scroll" key={id}>
             <div className="project-category">
-              {p.category} <span>● SAMPLE CHANNEL</span>
+              {p.category} {p.sample && <span>● SAMPLE CHANNEL</span>}
             </div>
             <img
               className="project-hero"

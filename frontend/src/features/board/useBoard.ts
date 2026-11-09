@@ -11,6 +11,7 @@ import {
   passedDragThreshold,
   throughGlass,
   pressedView,
+  frameBoardItem,
 } from "./geometry";
 import type { View, Point } from "./geometry";
 import { motion } from "../../animations/settings";
@@ -21,6 +22,54 @@ export function useBoard(resetKey: number) {
     current = useRef<View>({ ...initialView }),
     target = useRef<View>({ ...initialView });
   const [view, publish] = useState(initialView);
+  const [focusedGame, setFocusedGame] = useState<string | null>(null);
+  const focusedGameRef = useRef<string | null>(null);
+  const entryView = useRef<View | null>(null);
+  function clearGame(restore = false) {
+    if (!focusedGameRef.current) return;
+    focusedGameRef.current = null;
+    setFocusedGame(null);
+    if (restore && entryView.current) setView(entryView.current);
+    entryView.current = null;
+    if (restore) element.current?.focus({ preventScroll: true });
+  }
+  function focusGame(button: HTMLButtonElement, reframe = false) {
+    const node = element.current;
+    const item = button.closest<HTMLElement>('.board-item');
+    const world = node?.querySelector<HTMLElement>('.board-world');
+    if (!node || !item || !world) return;
+    if (!focusedGameRef.current) entryView.current = { ...current.current };
+    const id = button.dataset.boardItemId!;
+    if (focusedGameRef.current === id && !reframe) return;
+    focusedGameRef.current = id;
+    setFocusedGame(id);
+    press.current.eligible = false;
+    zoomOpenArmed.current = false;
+    setView(frameBoardItem({ x: item.offsetLeft, y: item.offsetTop, width: item.offsetWidth, height: item.offsetHeight },
+      { width: node.clientWidth, height: node.clientHeight, originX: world.offsetLeft, originY: world.offsetTop }));
+  }
+  const zoomOpenArmed = useRef(true);
+  const pinchStart = useRef(1);
+  const pinchPoint = useRef<Point | null>(null);
+  // Only deliberate inward zoom can enter a board item. Dragging and press depth cannot.
+  function zoomIntoItem(before: number, after: number, point: Point) {
+    if (after < motion.projectRearmZoom) zoomOpenArmed.current = true;
+    const node = element.current;
+    if (!node || node.closest('[inert]') || !zoomOpenArmed.current ||
+        after < motion.projectOpenZoom || after <= before) return;
+    const card = Array.from(node.querySelectorAll<HTMLButtonElement>('.identity-trigger,.project-card')).find(button => {
+      const rect = button.getBoundingClientRect();
+      return point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom;
+    });
+    if (!card) return;
+    if (card.dataset.boardItemId) {
+      focusGame(card);
+      return;
+    }
+    zoomOpenArmed.current = false;
+    card.focus({ preventScroll: true });
+    card.click();
+  }
   const press = useRef({ scale: 1, eligible: false, anchor: { x: 0, y: 0 } });
   const pointers = useRef(new Map<number, Point>()),
     dragged = useRef(false),
@@ -49,6 +98,7 @@ export function useBoard(resetKey: number) {
     if (!node || !world) return;
     const v = current.current;
     const rendered = pressedView(v, press.current.anchor, press.current.scale);
+    node.style.setProperty('--board-scale', String(rendered.scale));
     world.style.transform =
       "translate(" +
       rendered.x +
@@ -163,12 +213,21 @@ export function useBoard(resetKey: number) {
     wake();
   }
   function zoom(factor: number) {
+    if (factor < 1) clearGame();
+    const before = target.current.scale;
     setView((v) => zoomAt(v, { x: 0, y: 0 }, factor));
+    const rect = element.current?.getBoundingClientRect();
+    if (rect) zoomIntoItem(before, target.current.scale, project({x: rect.left + rect.width / 2, y: rect.top + rect.height / 2}));
   }
   useEffect(() => {
     cancel.current?.();
     cancel.current = null;
     pointers.current.clear();
+    focusedGameRef.current = null;
+    setFocusedGame(null);
+    entryView.current = null;
+    zoomOpenArmed.current = true;
+    pinchPoint.current = null;
     press.current.scale = 1;
     press.current.eligible = false;
     current.current = { ...initialView };
@@ -182,6 +241,10 @@ export function useBoard(resetKey: number) {
     const node = element.current!;
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
+      if (node.closest('[inert]')) return;
+      if (focusedGameRef.current && e.deltaY < 0) return;
+      if (e.deltaY > 0) clearGame();
+      const before = target.current.scale;
       press.current.eligible = false;
       const r = node.getBoundingClientRect(),
         world = node.querySelector<HTMLElement>(".board-world")!,
@@ -196,6 +259,7 @@ export function useBoard(resetKey: number) {
           Math.exp(-e.deltaY * motion.wheelSensitivity),
         ),
       );
+      zoomIntoItem(before, target.current.scale, p);
     };
     const stop = () => {
       pointers.current.clear();
@@ -211,19 +275,39 @@ export function useBoard(resetKey: number) {
     const visibility = () => {
       if (document.hidden) stop();
     };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && focusedGameRef.current && !node.closest('[inert]')) {
+        event.preventDefault();
+        clearGame(true);
+      }
+    };
+    const resize = () => {
+      const id = focusedGameRef.current;
+      if (!id) return;
+      const button = node.querySelector<HTMLButtonElement>(`[data-board-item-id="${CSS.escape(id)}"]`);
+      if (button) focusGame(button, true);
+    };
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(node);
     node.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("blur", stop);
     document.addEventListener("visibilitychange", visibility);
+    window.addEventListener('keydown', escape);
+    window.addEventListener('resize', resize);
     return () => {
       node.removeEventListener("wheel", wheel);
       window.removeEventListener("blur", stop);
       document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener('keydown', escape);
+      window.removeEventListener('resize', resize);
+      resizeObserver.disconnect();
       cancel.current?.();
       cancel.current = null;
     };
   }, []);
   const down = (e: ReactPointerEvent) => {
     if (e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('[data-board-control]')) return;
     if (!pointers.current.size) {
       cancel.current?.();
       cancel.current = null;
@@ -242,6 +326,8 @@ export function useBoard(resetKey: number) {
         y: p.y - r.top - world.offsetTop,
       };
       press.current.eligible = e.pointerType !== "touch";
+      pinchStart.current = target.current.scale;
+      pinchPoint.current = null;
     }
     pointers.current.set(e.pointerId, project({ x: e.clientX, y: e.clientY }));
     if (pointers.current.size > 1) press.current.eligible = false;
@@ -264,15 +350,20 @@ export function useBoard(resetKey: number) {
       velocity.current = { x: 0, y: 0 };
       const r = element.current!.getBoundingClientRect(),
         world = element.current!.querySelector<HTMLElement>(".board-world")!;
+      const beforeScale = target.current.scale;
       target.current = pinchView(
         target.current,
         before,
         [...pointers.current.values()],
         { x: r.left + world.offsetLeft, y: r.top + world.offsetTop },
       );
+      if (target.current.scale < beforeScale) clearGame();
       raw.current = { x: target.current.x, y: target.current.y };
+      const points = [...pointers.current.values()];
+      pinchPoint.current = { x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2 };
       wake();
     } else if (dragged.current) {
+      clearGame();
       const time = performance.now(),
         dt = Math.max(8, Math.min(80, time - lastMove.current));
       const dx = now.x - old.x,
@@ -309,6 +400,7 @@ export function useBoard(resetKey: number) {
     pointers.current.delete(e.pointerId);
     const canceled =
       e.type === "pointercancel" || e.type === "lostpointercapture";
+    if (canceled) pinchPoint.current = null;
     if (canceled) dragged.current = true;
     if (
       canceled ||
@@ -325,6 +417,10 @@ export function useBoard(resetKey: number) {
         y: Math.max(-b.y, Math.min(b.y, target.current.y)),
       };
       wake();
+      if (!canceled && pinchPoint.current) {
+        zoomIntoItem(pinchStart.current, target.current.scale, pinchPoint.current);
+      }
+      pinchPoint.current = null;
     }
   };
   const click = (e: MouseEvent) => {
@@ -339,14 +435,15 @@ export function useBoard(resetKey: number) {
     const p = project({ x: e.clientX, y: e.clientY });
     const buttons = [
       ...node.querySelectorAll<HTMLButtonElement>(
-        ".identity-trigger,.project-card",
+        ".identity-trigger,.project-card,[data-board-control]",
       ),
     ];
     const found = buttons.find((b) => {
+      if (node.dataset.gameFocused && !b.closest('.board-item[data-selected="true"]') && !b.hasAttribute('data-board-control')) return false;
       const r = b.getBoundingClientRect();
       return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
     });
-    const original = (e.target as HTMLElement).closest("button");
+    const original = (e.target as HTMLElement).closest("button,a");
     if (found !== original) {
       e.preventDefault();
       e.stopPropagation();
@@ -358,6 +455,9 @@ export function useBoard(resetKey: number) {
     view,
     setView,
     dragged,
+    focusedGame,
+    focusGame,
+    clearGame,
     handlers: {
       onPointerDown: down,
       onPointerMove: move,

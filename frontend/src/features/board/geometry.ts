@@ -9,6 +9,21 @@ export interface Point {
   y: number;
 }
 export const initialView: View = { x: 0, y: 0, scale: 1 };
+/** Center one board item above its caption, respecting the camera zoom limits. */
+export function frameBoardItem(
+  item: { x: number; y: number; width: number; height: number },
+  viewport: { width: number; height: number; originX: number; originY: number },
+): View {
+  const scale = Math.max(motion.minZoom, Math.min(motion.maxZoom,
+    viewport.width * (viewport.width < 600 ? 0.76 : 0.55) / item.width,
+    viewport.height * 0.43 / item.height,
+  ));
+  return {
+    scale,
+    x: viewport.width * 0.5 - viewport.originX - item.x * scale,
+    y: viewport.height * 0.38 - viewport.originY - item.y * scale,
+  };
+}
 /** Decorative press depth: never writes back into the user's camera zoom. */
 export function pressedView(view: View, anchor: Point, factor: number): View {
   return {

@@ -1,5 +1,9 @@
 # Ayush / On Air
 
+Each game and app floats separately on the interactive board. Hover reveals a category above and title below, with a continuous shiver. Clicking or zooming into a game or app centers its preview and reveals the description and links beneath it in Poppins. The main Ayush item instead expands the illustration across the CRT without captions. Escape or zooming out returns from a project to the board. See [Games content and media guide](docs/GAMES.md) to add games, positions, media, technologies, and links.
+
+FRICKED now has its own app channel, and Chukandar has a separate looping gameplay preview. Background dots follow board dragging, cursor drift, and zoom; the CRT frame, clipping, and scanlines remain fixed.
+
 A local, interactive creative-developer portfolio built with React, TypeScript, Next.js with Turbopack, custom WebGL2/GLSL, Node.js, and Express. A movable project board lives inside a retro CRT, with original illustrated identity artwork, vector project previews, project channels, a broadcast ticker, teletext help, and configurable contact details. All three initial projects are explicitly samples.
 
 The design was studied at [ntch.design](https://ntch.design/). This is a personalized recreation of its interaction concept and composition, with original assets. It is not a verified pixel-perfect reproduction. Nothing has been published or deployed.

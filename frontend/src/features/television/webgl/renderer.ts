@@ -6,6 +6,7 @@ import {
   glassFragment,
 } from "./shaders";
 type Tex = {
+  frame?: number;
   texture: WebGLTexture;
   width: number;
   height: number;
@@ -55,11 +56,9 @@ export function createCrtRenderer(
     frameTexture = gl.createTexture()!;
   const vaoScene = gl.createVertexArray()!,
     vaoGlass = gl.createVertexArray()!;
-  const textures = new Map<HTMLImageElement, Tex>();
-  let ticker: Tex | null = null,
-    tickerKey = "",
-    width = 0,
-    height = 0;
+  const textures = new Map<HTMLImageElement | HTMLVideoElement, Tex>();
+  const textTextures = new Map<HTMLElement, { key: string; tex: Tex }>();
+  let width = 0, height = 0;
   const locations = (p: WebGLProgram, names: string[]) =>
     Object.fromEntries(
       names.map((name) => [name, gl.getUniformLocation(p, name)]),
@@ -71,15 +70,18 @@ export function createCrtRenderer(
     "uRectSize",
     "uRadius",
     "uFocus",
+    "uOpacity",
     "uImage",
   ]);
   const g = locations(glass, [
     "uScene",
     "uResolution",
     "uPull",
+    "uDotCamera",
     "uTime",
     "uCurvature",
     "uChroma",
+    "uSideFringe",
     "uScan",
     "uGrain",
   ]);
@@ -106,11 +108,21 @@ export function createCrtRenderer(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
-  function textureFor(image: HTMLImageElement) {
-    if (!image.complete || !image.naturalWidth) return null;
+  function textureFor(image: HTMLImageElement | HTMLVideoElement) {
+    const video = image instanceof HTMLVideoElement;
+    const iw = video ? image.videoWidth : image.naturalWidth;
+    const ih = video ? image.videoHeight : image.naturalHeight;
+    if (!iw || (video ? image.readyState < 2 || !!image.error : !image.complete)) return null;
     const source = image.currentSrc || image.src,
       old = textures.get(image);
-    if (old?.source === source) return old;
+    if (old?.source === source) {
+      if (video && old.frame !== image.currentTime) {
+        gl.bindTexture(gl.TEXTURE_2D, old.texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        old.frame = image.currentTime;
+      }
+      return old;
+    }
     if (old) gl.deleteTexture(old.texture);
     const texture = gl.createTexture()!;
     bindTexture(texture);
@@ -118,8 +130,8 @@ export function createCrtRenderer(
     let pixels: TexImageSource = image;
     if (source.split("?")[0].endsWith(".svg")) {
       const raster = document.createElement("canvas");
-      raster.width = image.naturalWidth;
-      raster.height = image.naturalHeight;
+      raster.width = iw;
+      raster.height = ih;
       raster
         .getContext("2d")!
         .drawImage(image, 0, 0, raster.width, raster.height);
@@ -128,9 +140,10 @@ export function createCrtRenderer(
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     const tex = {
       texture,
-      width: image.naturalWidth,
-      height: image.naturalHeight,
+      width: iw,
+      height: ih,
       source,
+      frame: video ? image.currentTime : undefined,
     };
     textures.set(image, tex);
     return tex;
@@ -183,6 +196,7 @@ export function createCrtRenderer(
     crop: [number, number, number, number] = [0, 0, 1, 1],
     radius = 0,
     focus = false,
+    opacity = 1,
   ) {
     if (w <= 0 || h <= 0) return;
     gl.bindTexture(gl.TEXTURE_2D, tex.texture);
@@ -191,51 +205,58 @@ export function createCrtRenderer(
     gl.uniform2f(s.uRectSize, w, h);
     gl.uniform1f(s.uRadius, radius);
     gl.uniform1f(s.uFocus, focus ? 1 : 0);
+    gl.uniform1f(s.uOpacity, opacity);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
-  function drawTicker(
-    node: HTMLElement,
-    rootRect: DOMRect,
-    sx: number,
-    sy: number,
-    time: number,
-  ) {
-    const r = node.getBoundingClientRect();
-    if (r.bottom < rootRect.top || r.top > rootRect.bottom) return;
-    const key = Math.round(r.width) + "/" + node.textContent;
-    if (!ticker || tickerKey !== key) {
-      if (ticker) gl.deleteTexture(ticker.texture);
-      tickerKey = key;
-      const surface = document.createElement("canvas");
-      surface.width = 2400;
-      surface.height = 120;
-      const ctx = surface.getContext("2d")!;
-      ctx.fillStyle = "#050505";
-      ctx.fillRect(0, 0, 2400, 120);
-      ctx.fillStyle = "#fff";
-      ctx.font = '900 64px "Barlow Condensed",sans-serif';
-      ctx.textBaseline = "middle";
-      const text =
-        "HEY, I’M AYUSH. I MAKE GAMES, WEBSITES, AND MOBILE APPS.  ✳  ";
-      ctx.fillText(text + text, 0, 62);
-      const texture = gl.createTexture()!;
+  function drawGameText(node: HTMLElement, rootRect: DOMRect, sx: number, sy: number, opacity: number) {
+    const rect = node.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const style = getComputedStyle(node);
+    const rawText = node.textContent || '';
+    const text = style.textTransform === 'uppercase' ? rawText.toUpperCase() : rawText;
+    const fontReady = document.fonts.check(`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`, text);
+    const key = [text, style.font, fontReady, style.color, rect.width.toFixed(1), rect.height.toFixed(1)].join('/');
+    let cached = textTextures.get(node);
+    if (cached?.key !== key) {
+      const surface = document.createElement('canvas');
+      surface.width = Math.ceil(rect.width * 2);
+      surface.height = Math.ceil(rect.height * 2);
+      const ctx = surface.getContext('2d')!;
+      ctx.scale(surface.width / node.offsetWidth, surface.height / node.offsetHeight);
+      ctx.font = style.font;
+      ctx.fillStyle = style.color;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.3;
+      const words = text.trim().split(/\s+/);
+      const lines: string[] = [];
+      let line = '';
+      for (const word of words) {
+        const next = line ? line + ' ' + word : word;
+        if (style.whiteSpace !== 'nowrap' && line && ctx.measureText(next).width > node.offsetWidth - 2) {
+          lines.push(line); line = word;
+        } else line = next;
+      }
+      lines.push(line);
+      const top = (node.offsetHeight - lines.length * lineHeight) / 2;
+      lines.forEach((value, index) => {
+        const x = node.offsetWidth / 2, y = top + lineHeight * (index + .5);
+        if (node.matches('h2,.board-item-description')) {
+          ctx.strokeStyle = '#080808';
+          ctx.lineWidth = node.matches('h2') ? 2 : 1;
+          ctx.lineJoin = 'round';
+          ctx.strokeText(value, x, y);
+        }
+        ctx.fillText(value, x, y);
+      });
+      const texture = cached?.tex.texture || gl.createTexture()!;
       bindTexture(texture);
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        surface,
-      );
-      ticker = { texture, width: 2400, height: 120, source: "ticker" };
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, surface);
+      cached = { key, tex: { texture, width: surface.width, height: surface.height, source: key } };
+      textTextures.set(node, cached);
     }
-    // The offscreen broadcast remains part of the same warped GPU scene when found.
-    const x = (r.left - rootRect.left) * sx,
-      y = (r.top - rootRect.top) * sy,
-      w = r.width * sx,
-      h = r.height * sy;
-    quad(ticker, x, y, w, h, [(time * 0.000015) % 0.45, 0, 0.55, 1]);
+    quad(cached.tex, (rect.left - rootRect.left) * sx, (rect.top - rootRect.top) * sy,
+      rect.width * sx, rect.height * sy, [0, 0, 1, 1], 0, false, opacity);
   }
   return {
     render(time: number) {
@@ -248,10 +269,10 @@ export function createCrtRenderer(
         sy = h / r.height;
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.viewport(0, 0, width, height);
-      gl.clearColor(0.066, 0.066, 0.066, 1);
+      gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(scene);
       gl.bindVertexArray(vaoScene);
       gl.activeTexture(gl.TEXTURE0);
@@ -259,8 +280,8 @@ export function createCrtRenderer(
       gl.uniform2f(s.uSize, w, h);
       const images = root.matches(".identity-scene")
         ? root.querySelectorAll<HTMLImageElement>(".studio-artwork")
-        : root.querySelectorAll<HTMLImageElement>(
-            ".board img,.identity-boot img",
+        : root.querySelectorAll<HTMLImageElement | HTMLVideoElement>(
+            ".board img,.board video,.identity-boot img",
           );
       const present = new Set(images);
       for (const [image, tex] of textures)
@@ -268,7 +289,9 @@ export function createCrtRenderer(
           gl.deleteTexture(tex.texture);
           textures.delete(image);
         }
+      const focusedGame = root.querySelector('.board[data-game-focused]');
       for (const image of images) {
+        if (focusedGame && !image.closest('.board-item[data-selected="true"]')) continue;
         const tex = textureFor(image);
         if (!tex) continue;
         const box = image.getBoundingClientRect();
@@ -308,12 +331,27 @@ export function createCrtRenderer(
           rw,
           rh,
           crop,
-          image.closest(".identity-trigger") ? Math.min(rw, rh) * 0.035 : 0,
+          image.closest(".identity-trigger,.board-game-trigger") ? Math.min(rw, rh) * 0.035 : 0,
           focus,
         );
       }
-      const broadcast = root.querySelector<HTMLElement>(".board-broadcast");
-      if (broadcast) drawTicker(broadcast, r, sx, sy, reduced ? 0 : time);
+      for (const [node, cached] of textTextures) {
+        if (!node.isConnected) { gl.deleteTexture(cached.tex.texture); textTextures.delete(node); }
+      }
+      for (const text of root.querySelectorAll<HTMLElement>('.board [data-crt-text]')) {
+        const item = text.closest('.board-item');
+        if (focusedGame && item && !item.matches('[data-selected="true"]')) continue;
+        let opacity = 1;
+        for (let node: HTMLElement | null = text; node && node !== root; node = node.parentElement) {
+          // The identity's DOM is intentionally transparent while its GPU copy is visible.
+          if (node === item) break;
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden') { opacity = 0; break; }
+          opacity *= Number(style.opacity);
+          // Above the item, GPU-specific DOM hiding does not represent scene opacity.
+        }
+        if (opacity > .001) drawGameText(text, r, sx, sy, opacity);
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, width, height);
       gl.disable(gl.BLEND);
@@ -324,6 +362,13 @@ export function createCrtRenderer(
       gl.uniform2f(g.uResolution, w, h);
       gl.uniform1f(g.uTime, time / 1000);
       const board = root.querySelector<HTMLElement>(".board");
+      const world = board?.querySelector<HTMLElement>('.board-world');
+      const worldRect = world?.getBoundingClientRect();
+      const worldScale = world ? new DOMMatrixReadOnly(getComputedStyle(world).transform).a : 1;
+      const dotX = worldRect ? (worldRect.left - r.left) * sx : 0;
+      const dotY = worldRect ? (worldRect.top - r.top) * sy : 0;
+      gl.uniform3f(g.uDotCamera, dotX, dotY, worldScale);
+      canvas.dataset.dotCamera = `${dotX.toFixed(2)},${dotY.toFixed(2)},${worldScale.toFixed(3)}`;
       gl.uniform2f(
         g.uPull,
         reduced ? 0 : Number(board?.style.getPropertyValue("--pull-x") || 0),
@@ -331,6 +376,7 @@ export function createCrtRenderer(
       );
       gl.uniform1f(g.uCurvature, crtSettings.curvature);
       gl.uniform1f(g.uChroma, reduced ? 0.0003 : crtSettings.chroma);
+      gl.uniform1f(g.uSideFringe, reduced ? 0 : crtSettings.sideFringe);
       gl.uniform1f(g.uScan, reduced ? 0.025 : crtSettings.scanlines);
       gl.uniform1f(g.uGrain, reduced ? 0 : crtSettings.grain);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -338,7 +384,7 @@ export function createCrtRenderer(
     },
     dispose() {
       textures.forEach((t) => gl.deleteTexture(t.texture));
-      if (ticker) gl.deleteTexture(ticker.texture);
+      textTextures.forEach(({ tex }) => gl.deleteTexture(tex.texture));
       gl.deleteTexture(frameTexture);
       gl.deleteFramebuffer(framebuffer);
       gl.deleteBuffer(buffer);

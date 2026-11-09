@@ -5,7 +5,22 @@ import {
   pinchView,
   passedDragThreshold,
   pressedView,
+  frameBoardItem,
 } from "./geometry";
+
+test('game framing centers distant board items and leaves space below for text', () => {
+  for (const viewport of [
+    { width: 1800, height: 940, originX: 923, originY: 470 },
+    { width: 374, height: 830, originX: 187, originY: 415 },
+  ]) {
+    const item = { x: -810, y: 650, width: 440, height: 248 };
+    const camera = frameBoardItem(item, viewport);
+    assert(Math.abs(viewport.originX + camera.x + item.x * camera.scale - viewport.width / 2) < 1e-8);
+    assert(Math.abs(viewport.originY + camera.y + item.y * camera.scale - viewport.height * .38) < 1e-8);
+    assert(camera.scale >= .45 && camera.scale <= 2.2);
+    assert(item.height * camera.scale <= viewport.height * .43 + 1e-8);
+  }
+});
 
 test("press depth preserves the grabbed point and restores the user's zoom", () => {
   const camera = { x: 140, y: -70, scale: 1.7 };

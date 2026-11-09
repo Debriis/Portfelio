@@ -27,9 +27,16 @@ test("API serves content, validates IDs and returns consistent errors", async ()
     });
     assert.equal(denied.headers.get("access-control-allow-origin"), null);
     const projects = await response.json();
-    assert.equal(projects.length, 3);
+    assert.equal(projects.length, 2);
+    assert(!projects.some((p: { id: string }) => ['web-sample', 'app-sample'].includes(p.id)));
+    const fricked = projects.find((p: { id: string }) => p.id === 'fricked');
+    assert.equal(fricked.sourceUrl, 'https://github.com/Debriis/Fricked');
+    assert.equal(fricked.sample, false);
+    const chukandar = projects.flatMap((p: { games?: { id: string; projectUrl?: string }[] }) => p.games || [])
+      .find((game: { id: string }) => game.id === 'chukandar');
+    assert.equal(chukandar.projectUrl, 'https://debriis.itch.io/chukandar');
     for (const p of projects) {
-      assert(p.sample);
+      assert.equal(typeof p.sample, 'boolean');
       assert.equal(
         (await (await fetch(base + "/api/projects/" + p.id)).json()).title,
         p.title,

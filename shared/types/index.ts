@@ -2,7 +2,24 @@ export interface Media {
   src: string;
   alt: string;
 }
+export interface GameShowcase {
+  boardPosition?: { x: number; y: number; width: number; height: number };
+  id: string;
+  title: string;
+  description: string;
+  genre: string;
+  engine?: string;
+  technologies: string[];
+  gameplayVideo?: string;
+  poster: Media;
+  projectUrl?: string;
+  sourceUrl?: string;
+  placeholder?: boolean;
+  detailsPending?: boolean;
+}
 export interface Project {
+  games?: GameShowcase[];
+  detailTheme?: "dark" | "paper" | "mint";
   boardPreview?: Media & {
     width: number;
     height: number;

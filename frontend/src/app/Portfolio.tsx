@@ -12,8 +12,8 @@ import { motion } from "../animations/settings";
 import { IdentityView } from "../features/television/IdentityView";
 import { CrtOptics } from "../features/television/CrtOptics";
 import type { ArtworkOrigin } from "../features/television/Identity";
-import { HelpBadge, ContactBadge } from "../features/television/Stickers";
 import { IntroStartup } from "../features/television/IntroStartup";
+import { HelpBadge, ContactBadge } from "../features/television/Stickers";
 import { CrtDefinitions } from "../features/television/CrtDefinitions";
 import "../styles/reference.css";
 function preference() {
@@ -34,17 +34,18 @@ export default function Portfolio() {
       projects: projects.sort((a, b) => a.channel - b.channel),
     };
   }, "portfolio");
-  useEffect(() => setShortcuts(preference()), []);
   const [active, setActive] = useState<string | null>(null),
     [help, setHelp] = useState(false),
     [contact, setContact] = useState(false);
   const [identity, setIdentity] = useState<ArtworkOrigin | null>(null);
+  const [boardItem, setBoardItem] = useState<string | null>(null);
   const [shortcuts, setShortcuts] = useState(true),
     [reset, setReset] = useState(0),
     [pan, setPan] = useState({ x: 0, y: 0 }),
     [zoom, setZoom] = useState({ factor: 1, key: 0 });
   const [startup, setStartup] = useState(true),
     [transition, setTransition] = useState(0);
+  useEffect(() => setShortcuts(preference()), []);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const data = resource.data;
   const picture = useCursorDrift(
@@ -87,20 +88,21 @@ export default function Portfolio() {
     if (!active && !help && !contact && !identity)
       returnFocus.current = document.activeElement as HTMLElement;
   }
-  function openIdentity(origin: ArtworkOrigin) {
-    rememberFocus();
-    setIdentity(origin);
-  }
   function closeIdentity() {
     restorePending.current = true;
     setIdentity(null);
   }
-  function open(p: Project) {
+  function openIdentity(origin: ArtworkOrigin) {
     rememberFocus();
-    setHelp(false);
-    setContact(false);
-    setActive(p.id);
-    burst();
+    setIdentity(origin);
+  }
+  function open(p: Project) {
+      setHelp(false);
+      setContact(false);
+      setActive(null);
+      requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(
+        `[data-board-item-id="${CSS.escape(p.games?.[0]?.id || p.id)}"]`,
+      )?.click());
   }
   function close() {
     restorePending.current = true;
@@ -121,7 +123,7 @@ export default function Portfolio() {
   }
   function navigate(delta: number) {
     if (!data?.projects.length) return;
-    const index = data.projects.findIndex((p) => p.id === active);
+    const index = data.projects.findIndex((p) => p.id === (active || boardItem) || p.games?.some(g => g.id === boardItem));
     open(
       data.projects[
         index < 0
@@ -256,7 +258,7 @@ export default function Portfolio() {
                     <Board
                       projects={data.projects}
                       profile={data.profile}
-                      open={open}
+                      onSelected={setBoardItem}
                       openIdentity={openIdentity}
                       resetKey={reset}
                       pan={pan}

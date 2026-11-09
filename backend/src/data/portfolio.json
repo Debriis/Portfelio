@@ -12,9 +12,9 @@
     {
       "id": "game-sample",
       "channel": 1,
-      "title": "Little Worlds",
+      "title": "Games / In Motion",
       "category": "Games",
-      "description": "An original game concept: a tiny character in a world waiting to be explored.",
+      "description": "Gameplay, small worlds, and experiments. Explore each game without leaving the screen.",
       "sample": true,
       "thumbnail": {
         "src": "/assets/game.svg",
@@ -34,61 +34,103 @@
         "width": 230,
         "height": 230,
         "shape": "disc"
-      }
+      },
+      "detailTheme": "dark",
+      "games": [
+        {
+          "id": "untitled-gameplay",
+          "boardPosition": {
+            "x": -800,
+            "y": 0,
+            "width": 440,
+            "height": 248
+          },
+          "title": "Untitled game",
+          "description": "Gameplay supplied. Game title, description, and project details will be added.",
+          "genre": "Genre to be added",
+          "technologies": [],
+          "gameplayVideo": "/assets/games/untitled-gameplay.mp4",
+          "poster": {
+            "src": "/assets/games/untitled-gameplay-poster.png",
+            "alt": "Frame from the supplied pixel platformer gameplay"
+          },
+          "detailsPending": true
+        },
+        {
+          "id": "the-last-lullaby",
+          "boardPosition": {
+            "x": -800,
+            "y": -620,
+            "width": 360,
+            "height": 286
+          },
+          "title": "The Last Lullaby",
+          "description": "You are the sleep doctor. Four music boxes. One way out. Stay close to Rue.",
+          "genre": "Psychedelic horror",
+          "technologies": [],
+          "poster": {
+            "src": "/assets/games/the-last-lullaby-poster.jpg",
+            "alt": "The Last Lullaby poster with a purple low-poly character"
+          },
+          "detailsPending": true
+        },
+        {
+          "id": "chukandar",
+          "boardPosition": {
+            "x": 800,
+            "y": 650,
+            "width": 440,
+            "height": 248
+          },
+          "title": "Chukandar",
+          "description": "A fast-paced 2D platformer: collect coins, dodge enemies and traps, and survive challenging levels.",
+          "genre": "2D Platformer",
+          "engine": "Godot",
+          "technologies": [
+            "Godot",
+            "HTML5"
+          ],
+          "gameplayVideo": "/assets/games/chukandar.mp4",
+          "poster": {
+            "src": "/assets/games/chukandar-cover.png",
+            "alt": "Official Chukandar cover with a pixel character"
+          },
+          "projectUrl": "https://debriis.itch.io/chukandar"
+        }
+      ]
     },
     {
-      "id": "web-sample",
-      "channel": 2,
-      "title": "Internet Playground",
-      "category": "Websites",
-      "description": "An original web concept exploring bold type, playful shapes, and unexpected interactions.",
-      "sample": true,
+      "id": "fricked",
+      "channel": 4,
+      "title": "FRICKED",
+      "category": "Mobile apps",
+      "description": "An app for SRM students to keep up with college attendance, assessment marks, and day-order timetables, with live academic data refresh.",
+      "sample": false,
       "thumbnail": {
-        "src": "/assets/web.svg",
-        "alt": "Original playful browser concept with bold typography and a coral star"
+        "src": "/assets/apps/fricked.png",
+        "alt": "FRICKED app logo"
       },
       "images": [],
-      "technologies": [],
+      "technologies": [
+        "React Native",
+        "Expo"
+      ],
+      "sourceUrl": "https://github.com/Debriis/Fricked",
+      "liveUrl": "https://fricked.vercel.app/",
       "position": {
         "x": 780,
-        "y": 0,
+        "y": -620,
         "rotation": 0
       },
-      "accent": "#f0ff60",
       "boardPreview": {
-        "src": "/assets/web-phone.svg",
-        "alt": "Sample website concept presented in a phone browser",
-        "width": 160,
-        "height": 330,
-        "shape": "phone"
-      }
-    },
-    {
-      "id": "app-sample",
-      "channel": 3,
-      "title": "Pocket Pause",
-      "category": "Mobile apps",
-      "description": "An original mobile concept exploring a calmer little corner of the screen.",
-      "sample": true,
-      "thumbnail": {
-        "src": "/assets/app.svg",
-        "alt": "Original mobile interface concept with a smiling flower on a green phone"
-      },
-      "images": [],
-      "technologies": [],
-      "position": {
-        "x": -460,
-        "y": 650,
-        "rotation": 0
-      },
-      "accent": "#b7e5bc",
-      "boardPreview": {
-        "src": "/assets/app.svg",
-        "alt": "Original mobile interface concept with a smiling flower on a green phone",
-        "width": 250,
-        "height": 180,
+        "src": "/assets/apps/fricked.png",
+        "alt": "FRICKED attendance and academics app",
+        "width": 240,
+        "height": 240,
         "shape": "image"
-      }
+      },
+      "detailTheme": "dark",
+      "accent": "#f05120"
     }
   ]
 }
