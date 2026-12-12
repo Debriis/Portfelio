@@ -27,7 +27,12 @@ test("API serves content, validates IDs and returns consistent errors", async ()
     });
     assert.equal(denied.headers.get("access-control-allow-origin"), null);
     const projects = await response.json();
-    assert.equal(projects.length, 2);
+    assert.equal(projects.length, 6);
+    assert.equal(projects.find((p: { id: string }) => p.id === 'codegrade-ai').sourceUrl,
+      'https://github.com/Debriis/Codegrade');
+    for (const id of ['beyond-basic', 'rentalco', 'ankit-trading-company']) {
+      assert.equal(projects.find((p: { id: string }) => p.id === id).boardPreview.screens.length, 3);
+    }
     assert(!projects.some((p: { id: string }) => ['web-sample', 'app-sample'].includes(p.id)));
     const fricked = projects.find((p: { id: string }) => p.id === 'fricked');
     assert.equal(fricked.sourceUrl, 'https://github.com/Debriis/Fricked');

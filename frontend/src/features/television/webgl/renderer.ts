@@ -58,6 +58,8 @@ export function createCrtRenderer(
     vaoGlass = gl.createVertexArray()!;
   const textures = new Map<HTMLImageElement | HTMLVideoElement, Tex>();
   const textTextures = new Map<HTMLElement, { key: string; tex: Tex }>();
+  const background = new Image();
+  background.src = '/assets/star-background.png';
   let width = 0, height = 0;
   const locations = (p: WebGLProgram, names: string[]) =>
     Object.fromEntries(
@@ -71,6 +73,7 @@ export function createCrtRenderer(
     "uRadius",
     "uFocus",
     "uOpacity",
+    "uFeather",
     "uImage",
   ]);
   const g = locations(glass, [
@@ -197,6 +200,7 @@ export function createCrtRenderer(
     radius = 0,
     focus = false,
     opacity = 1,
+    feather = 0,
   ) {
     if (w <= 0 || h <= 0) return;
     gl.bindTexture(gl.TEXTURE_2D, tex.texture);
@@ -206,6 +210,7 @@ export function createCrtRenderer(
     gl.uniform1f(s.uRadius, radius);
     gl.uniform1f(s.uFocus, focus ? 1 : 0);
     gl.uniform1f(s.uOpacity, opacity);
+    gl.uniform1f(s.uFeather, feather);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
   function drawGameText(node: HTMLElement, rootRect: DOMRect, sx: number, sy: number, opacity: number) {
@@ -228,18 +233,27 @@ export function createCrtRenderer(
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'center';
       const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.3;
-      const words = text.trim().split(/\s+/);
+      // Reuse browser line breaks, including hyphens and em dashes. Independent
+      // canvas word wrapping can add a line and clip the first/last text row.
       const lines: string[] = [];
-      let line = '';
-      for (const word of words) {
-        const next = line ? line + ' ' + word : word;
-        if (style.whiteSpace !== 'nowrap' && line && ctx.measureText(next).width > node.offsetWidth - 2) {
-          lines.push(line); line = word;
-        } else line = next;
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      let leaf: Node | null, previousTop = -Infinity;
+      while ((leaf = walker.nextNode())) {
+        const value = leaf.textContent || '';
+        for (let i = 0; i < value.length; i++) {
+          range.setStart(leaf, i); range.setEnd(leaf, i + 1);
+          const glyph = range.getBoundingClientRect();
+          if (!glyph.height) continue;
+          if (Math.abs(glyph.top - previousTop) > .5) {
+            lines.push(''); previousTop = glyph.top;
+          }
+          lines[lines.length - 1] += value[i];
+        }
       }
-      lines.push(line);
       const top = (node.offsetHeight - lines.length * lineHeight) / 2;
-      lines.forEach((value, index) => {
+      lines.forEach((line, index) => {
+        const value = style.textTransform === 'uppercase' ? line.trim().toUpperCase() : line.trim();
         const x = node.offsetWidth / 2, y = top + lineHeight * (index + .5);
         if (node.matches('h2,.board-item-description')) {
           ctx.strokeStyle = '#080808';
@@ -278,12 +292,26 @@ export function createCrtRenderer(
       gl.activeTexture(gl.TEXTURE0);
       gl.uniform1i(s.uImage, 0);
       gl.uniform2f(s.uSize, w, h);
+      const backgroundWorld = root.querySelector<HTMLElement>('.board-world');
+      const backgroundRect = backgroundWorld?.getBoundingClientRect();
+      const backgroundScale = backgroundWorld ? new DOMMatrixReadOnly(getComputedStyle(backgroundWorld).transform).a : 1;
+      const tileWidth = 720 * backgroundScale, tileHeight = 1280 * backgroundScale;
+      const stepX = tileWidth * .84, stepY = tileHeight * .84;
+      const offsetX = backgroundRect ? (backgroundRect.left - r.left) * sx % stepX : 0;
+      const offsetY = backgroundRect ? (backgroundRect.top - r.top) * sy % stepY : 0;
+      const backgroundTex = textureFor(background);
+      if (backgroundTex) {
+        for (let y = offsetY - 2 * stepY; y < h; y += stepY)
+          for (let x = offsetX - 2 * stepX; x < w; x += stepX)
+            quad(backgroundTex, x, y, tileWidth, tileHeight, [0, 0, 1, 1], 0, false, .075, .16);
+      }
       const images = root.matches(".identity-scene")
         ? root.querySelectorAll<HTMLImageElement>(".studio-artwork")
         : root.querySelectorAll<HTMLImageElement | HTMLVideoElement>(
             ".board img,.board video,.identity-boot img",
           );
       const present = new Set(images);
+      present.add(background);
       for (const [image, tex] of textures)
         if (!present.has(image)) {
           gl.deleteTexture(tex.texture);
@@ -302,7 +330,7 @@ export function createCrtRenderer(
           box.top > r.bottom
         )
           continue;
-        const x = (box.left - r.left) * sx,
+        let x = (box.left - r.left) * sx,
           y = (box.top - r.top) * sy,
           rw = box.width * sx,
           rh = box.height * sy;
@@ -313,6 +341,17 @@ export function createCrtRenderer(
         let crop: [number, number, number, number] = [0, 0, 1, 1];
         const ratio = rw / rh,
           natural = tex.width / tex.height;
+        if (fit === 'contain') {
+          if (natural > ratio) {
+            const height = rw / natural;
+            y += (rh - height) * (position[1] ?? .5);
+            rh = height;
+          } else {
+            const width = rh * natural;
+            x += (rw - width) * (position[0] ?? .5);
+            rw = width;
+          }
+        }
         if (fit === "cover") {
           if (natural > ratio) {
             const span = ratio / natural;
@@ -323,7 +362,12 @@ export function createCrtRenderer(
           }
         }
         const button = image.closest("button"),
-          focus = !!button?.matches(":focus-visible");
+          focus = !!button?.matches(":focus-visible") &&
+            (!image.classList.contains('project-phone') || image.matches(':last-child'));
+        const radiusStyle = button ? getComputedStyle(button).borderTopLeftRadius : '0';
+        const radius = image.classList.contains('project-phone') ? 0 :
+          radiusStyle.endsWith('%') ? Math.min(rw, rh) * parseFloat(radiusStyle) / 100 :
+          parseFloat(radiusStyle) * (button ? button.getBoundingClientRect().width / button.offsetWidth : 1);
         quad(
           tex,
           x,
@@ -331,7 +375,7 @@ export function createCrtRenderer(
           rw,
           rh,
           crop,
-          image.closest(".identity-trigger,.board-game-trigger") ? Math.min(rw, rh) * 0.035 : 0,
+          radius,
           focus,
         );
       }

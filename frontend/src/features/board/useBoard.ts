@@ -12,6 +12,7 @@ import {
   throughGlass,
   pressedView,
   frameBoardItem,
+  wheelZoomFactor,
 } from "./geometry";
 import type { View, Point } from "./geometry";
 import { motion } from "../../animations/settings";
@@ -81,9 +82,14 @@ export function useBoard(resetKey: number) {
     lastScale = useRef(100),
     cancel = useRef<(() => void) | null>(null);
   function limits() {
+    let extentX = 0, extentY = 0;
+    for (const item of element.current?.querySelectorAll<HTMLElement>('.board-item') || []) {
+      extentX = Math.max(extentX, Math.abs(item.offsetLeft) + item.offsetWidth / 2);
+      extentY = Math.max(extentY, Math.abs(item.offsetTop) + item.offsetHeight / 2);
+    }
     return {
-      x: Math.max(600, innerWidth * 1.3),
-      y: Math.max(650, innerHeight * 1.4),
+      x: Math.max(600, innerWidth * 1.3, extentX * target.current.scale + innerWidth / 2),
+      y: Math.max(650, innerHeight * 1.4, extentY * target.current.scale + innerHeight / 2),
     };
   }
   function project(p: Point) {
@@ -256,7 +262,7 @@ export function useBoard(resetKey: number) {
             x: p.x - r.left - world.offsetLeft,
             y: p.y - r.top - world.offsetTop,
           },
-          Math.exp(-e.deltaY * motion.wheelSensitivity),
+          wheelZoomFactor(e.deltaY, e.deltaMode),
         ),
       );
       zoomIntoItem(before, target.current.scale, p);
@@ -307,7 +313,10 @@ export function useBoard(resetKey: number) {
   }, []);
   const down = (e: ReactPointerEvent) => {
     if (e.button !== 0) return;
-    if ((e.target as HTMLElement).closest('[data-board-control]')) return;
+    if ((e.target as HTMLElement).closest('[data-board-control]')) {
+      dragged.current = false;
+      return;
+    }
     if (!pointers.current.size) {
       cancel.current?.();
       cancel.current = null;
@@ -437,8 +446,9 @@ export function useBoard(resetKey: number) {
       ...node.querySelectorAll<HTMLButtonElement>(
         ".identity-trigger,.project-card,[data-board-control]",
       ),
-    ];
+    ].sort((a, b) => Number(b.hasAttribute('data-board-control')) - Number(a.hasAttribute('data-board-control')));
     const found = buttons.find((b) => {
+      if (b.disabled) return false;
       if (node.dataset.gameFocused && !b.closest('.board-item[data-selected="true"]') && !b.hasAttribute('data-board-control')) return false;
       const r = b.getBoundingClientRect();
       return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;

@@ -9,19 +9,26 @@ export interface Point {
   y: number;
 }
 export const initialView: View = { x: 0, y: 0, scale: 1 };
+/** Normalize wheel units and cap each zoom step so mouse notches cannot jump. */
+export function wheelZoomFactor(delta: number, mode = 0) {
+  const pixels = delta * (mode === 1 ? 16 : mode === 2 ? 800 : 1);
+  return Math.exp(Math.max(-motion.maxWheelZoomStep,
+    Math.min(motion.maxWheelZoomStep, -pixels * motion.wheelSensitivity)));
+}
 /** Center one board item above its caption, respecting the camera zoom limits. */
 export function frameBoardItem(
   item: { x: number; y: number; width: number; height: number },
   viewport: { width: number; height: number; originX: number; originY: number },
 ): View {
+  const mobile = viewport.width < 600;
   const scale = Math.max(motion.minZoom, Math.min(motion.maxZoom,
-    viewport.width * (viewport.width < 600 ? 0.76 : 0.55) / item.width,
-    viewport.height * 0.43 / item.height,
+    viewport.width * (mobile ? 0.76 : 0.55) / item.width,
+    viewport.height * (mobile ? 0.38 : 0.5) / item.height,
   ));
   return {
     scale,
     x: viewport.width * 0.5 - viewport.originX - item.x * scale,
-    y: viewport.height * 0.38 - viewport.originY - item.y * scale,
+    y: viewport.height * (mobile ? 0.34 : 0.38) - viewport.originY - item.y * scale,
   };
 }
 /** Decorative press depth: never writes back into the user's camera zoom. */

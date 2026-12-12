@@ -2,13 +2,39 @@
 .board-game .board-game-trigger, .board-project .board-project-trigger {
   position: absolute; inset: 0; width: 100%; height: 100%;
   min-width: 0; min-height: 0; transform: none; animation: none;
-  overflow: hidden; border-radius: 8px; background: #111;
+  overflow: hidden; border-radius: 24px; background: #111;
 }
 .board-game-trigger img, .board-game-video {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; border-radius: inherit;
 }
 .board-project-trigger img { width: 100%; height: 100%; object-fit: contain; }
+.board-project .preview-phone-stack { background: transparent; overflow: visible; }
+.project-phone-stack { position: absolute; inset: 0; }
+.project-phone-stack .project-phone {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  transition: transform .55s cubic-bezier(.2,.8,.2,1);
+}
+.project-phone[data-phone-slot="left"] { transform: translateX(-5%) scale(.86); }
+.project-phone[data-phone-slot="right"] { transform: translateX(5%) scale(.86); }
+.project-phone[data-phone-slot="front"] { transform: none; }
+.board-item[data-selected="true"] [data-phone-slot="left"] { transform: translateX(-23%) scale(.92); }
+.board-item[data-selected="true"] [data-phone-slot="right"] { transform: translateX(23%) scale(.92); }
+.phone-select {
+  position: absolute; top: 13%; width: 27%; height: 74%; min-height: 44px;
+  padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 2;
+}
+.phone-select-left { left: 4%; }
+.phone-select-right { right: 4%; }
+.phone-select:disabled { visibility: hidden; pointer-events: none; }
+.phone-select:focus-visible { outline: 1px solid var(--yellow); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .board-item:hover [data-phone-slot="left"], .board-item:focus-within [data-phone-slot="left"] { transform: translateX(-23%) scale(.92); }
+  .board-item:hover [data-phone-slot="right"], .board-item:focus-within [data-phone-slot="right"] { transform: translateX(23%) scale(.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-phone-stack .project-phone { transition: none; }
+}
 .board-item > .board-item-category {
   position: absolute; bottom: 100%; left: -30%; width: 160%; margin: 0 0 24px;
   text-align: center; font-size: 12px; line-height: 18px; font-weight: 500; color: #e3e5dc;
@@ -70,4 +96,17 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .board-item-title, .board-item-details, .board-item > .board-item-category { transition: none; }
+}
+
+/* Mobile is its own board composition; desktop coordinates stay editable in the API. */
+@media (max-width: 700px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  .board .board-world { --mobile-preview-width: clamp(116px, 40vw, 200px); left: 50%; }
+  .board-world > .board-item {
+    left: calc(var(--mobile-column) * 25vw) !important;
+    top: 0 !important;
+    width: var(--mobile-preview-width) !important;
+    min-width: 0;
+  }
+  .board-world > .board-item[data-mobile-row="0"] { top: calc(-19svh - 72px - var(--mobile-half-row) * var(--mobile-preview-width)) !important; }
+  .board-world > .board-item[data-mobile-row="2"] { top: calc(19svh + 72px + var(--mobile-half-row) * var(--mobile-preview-width)) !important; }
 }

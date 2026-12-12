@@ -13,7 +13,6 @@ import { IdentityView } from "../features/television/IdentityView";
 import { CrtOptics } from "../features/television/CrtOptics";
 import type { ArtworkOrigin } from "../features/television/Identity";
 import { IntroStartup } from "../features/television/IntroStartup";
-import { HelpBadge, ContactBadge } from "../features/television/Stickers";
 import { CrtDefinitions } from "../features/television/CrtDefinitions";
 import "../styles/reference.css";
 function preference() {
@@ -298,35 +297,6 @@ export default function Portfolio() {
               />
             )}
           </div>
-          <button
-            className="help-sticker"
-            disabled={!data}
-            aria-label={help ? "Close help" : "Help: keys and gestures"}
-            onClick={() => {
-              if (help) close();
-              else {
-                rememberFocus();
-                setHelp(true);
-                setContact(false);
-                burst();
-              }
-            }}
-          >
-            <HelpBadge />
-          </button>
-          <button
-            className="contact-sticker"
-            disabled={!data}
-            onClick={() => {
-              rememberFocus();
-              setContact(true);
-              setHelp(false);
-              burst();
-            }}
-            aria-label="Contact Ayush"
-          >
-            <ContactBadge />
-          </button>
         </div>
         <footer className="console">
           <div className="console-instructions">
@@ -375,16 +345,6 @@ export default function Portfolio() {
           origin={identity}
           shortcuts={shortcuts}
           onClose={closeIdentity}
-          onHelp={() => {
-            setIdentity(null);
-            setHelp(true);
-            burst();
-          }}
-          onContact={() => {
-            setIdentity(null);
-            setContact(true);
-            burst();
-          }}
         />
       )}
     </>

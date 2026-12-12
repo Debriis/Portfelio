@@ -115,7 +115,7 @@ Backend settings: `PORT`, `HOST`, comma-separated `CORS_ORIGIN`, and optional `C
 Click or tap the central AYUSH graphic to expand it across the CRT. Pointer/finger movement adds a slight depth response. Click the expanded illustration or press Escape to shrink it back into the board. Enter opens the focused graphic; focus returns to it on close. A drag does not trigger opening or closing. Startup begins with the full illustration and zooms down into the board. Web Animations API transitions respect reduced motion. Durations live in `animations/settings.ts`. The yellow corner control opens dedicated help; a Home/reset button lives inside help.
 
 - Mouse, pen or one-finger drag pulls the board with a short damped follow, release momentum, and resistance at the outer bounds; movement over seven pixels suppresses accidental project clicks. Pointer hit-testing and zoom anchoring account for the curved glass. Reduced motion removes coasting and lag.
-- Wheel or two-finger pinch zooms around the pointer/midpoint, between 45% and 220%. `+` and `−` also zoom.
+- Wheel or two-finger pinch zooms around the pointer/midpoint, between 80% and 220%. Wheel steps are capped to avoid sudden jumps. `+` and `−` also zoom.
 - Click/tap or Enter opens a focused project. Space opens from the board or returns from a view. Native button and link activation remains available.
 - Arrows pan the board or navigate open projects. Page Up/Page Down change channels; R picks a random project; 1–9 select matching channels.
 - Escape/Backspace return, Home resets, and `?` opens help.

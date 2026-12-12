@@ -13,12 +13,17 @@ uniform vec2 uRectSize;
 uniform float uRadius;
 uniform float uFocus;
 uniform float uOpacity;
+uniform float uFeather;
 out vec4 color;
 void main(){
  vec2 p=(vUv-.5)*uRectSize;
  vec2 q=abs(p)-(uRectSize*.5-vec2(uRadius));
  float d=length(max(q,0.))+min(max(q.x,q.y),0.)-uRadius;
  float edge=1.-smoothstep(-.8,.8,d);
+ if(uFeather>0.){
+  vec2 blend=smoothstep(vec2(0.),vec2(uFeather),vUv)*smoothstep(vec2(0.),vec2(uFeather),1.-vUv);
+  edge*=blend.x*blend.y;
+ }
  vec4 sampleColor=texture(uImage,uCrop.xy+vUv*uCrop.zw);
  if(uFocus>.5&&d>-2.5)sampleColor=vec4(1.,.95,0.,1.);
  color=vec4(sampleColor.rgb,sampleColor.a*edge*uOpacity);
@@ -84,9 +89,8 @@ void main(){
  vec2 split=normalize(p+vec2(.0001))*chroma;
  // Dots travel with the board; scanlines and clipping remain on fixed glass.
  vec2 pixel=glassUv*uResolution;
- vec2 boardPixel=(uv*uResolution-uDotCamera.xy)/max(uDotCamera.z,.001);
- vec2 cells=mod(boardPixel,max(8.,uResolution.x/150.));
- float dots=(1.-smoothstep(.35,1.1,length(cells-vec2(1.))))*.065;
+ // The dim star image is drawn into the scene before every component.
+ float dots=0.;
  vec3 picture=vec3(imageAt(clamp(safe+split,0.,1.),dots).r,imageAt(safe,dots).g,imageAt(clamp(safe-split,0.,1.),dots).b);
  // Only horizontal distance activates the added effect. No top/bottom band.
  float side=smoothstep(.56,.98,abs(p.x));

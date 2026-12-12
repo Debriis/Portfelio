@@ -24,6 +24,8 @@ export interface Project {
     width: number;
     height: number;
     shape?: "disc" | "phone" | "image";
+    /** Back-left, back-right, then front phone mockups. */
+    screens?: Media[];
   };
   id: string;
   channel: number;
@@ -36,6 +38,7 @@ export interface Project {
   video?: string;
   technologies: string[];
   liveUrl?: string;
+  liveLabel?: string;
   sourceUrl?: string;
   position: { x: number; y: number; rotation: number };
   accent?: string;

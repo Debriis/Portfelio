@@ -15,7 +15,7 @@
       "title": "Games / In Motion",
       "category": "Games",
       "description": "Gameplay, small worlds, and experiments. Explore each game without leaving the screen.",
-      "sample": true,
+      "sample": false,
       "thumbnail": {
         "src": "/assets/game.svg",
         "alt": "Original pixel landscape with a friendly green character under a peach moon"
@@ -38,47 +38,49 @@
       "detailTheme": "dark",
       "games": [
         {
-          "id": "untitled-gameplay",
+          "id": "trishool",
           "boardPosition": {
-            "x": -800,
+            "x": -700,
             "y": 0,
             "width": 440,
             "height": 248
           },
-          "title": "Untitled game",
-          "description": "Gameplay supplied. Game title, description, and project details will be added.",
-          "genre": "Genre to be added",
+          "title": "Trishool",
+          "description": "Play as Shiva and Isha in a multiplayer platformer. Collect the fragments of the Trishool, defeat Bhasmasur, and save the world.",
+          "genre": "Multiplayer Platformer",
           "technologies": [],
           "gameplayVideo": "/assets/games/untitled-gameplay.mp4",
           "poster": {
             "src": "/assets/games/untitled-gameplay-poster.png",
-            "alt": "Frame from the supplied pixel platformer gameplay"
+            "alt": "Trishool gameplay: a pixel-art platforming world"
           },
-          "detailsPending": true
+          "engine": "Godot",
+          "projectUrl": "https://valli81106.itch.io/trishul"
         },
         {
           "id": "the-last-lullaby",
           "boardPosition": {
-            "x": -800,
-            "y": -620,
-            "width": 360,
-            "height": 286
+            "x": -350,
+            "y": 700,
+            "width": 384,
+            "height": 305
           },
-          "title": "The Last Lullaby",
+          "title": "The Last Lala-Bye",
           "description": "You are the sleep doctor. Four music boxes. One way out. Stay close to Rue.",
-          "genre": "Psychedelic horror",
+          "genre": "3D Psychedelic Horror",
           "technologies": [],
           "poster": {
             "src": "/assets/games/the-last-lullaby-poster.jpg",
             "alt": "The Last Lullaby poster with a purple low-poly character"
           },
-          "detailsPending": true
+          "engine": "Godot",
+          "projectUrl": "https://sammy-ryed.itch.io/the-last-lala-bye"
         },
         {
           "id": "chukandar",
           "boardPosition": {
-            "x": 800,
-            "y": 650,
+            "x": 1050,
+            "y": 700,
             "width": 440,
             "height": 248
           },
@@ -96,6 +98,26 @@
             "alt": "Official Chukandar cover with a pixel character"
           },
           "projectUrl": "https://debriis.itch.io/chukandar"
+        },
+        {
+          "id": "bald-guys",
+          "boardPosition": {
+            "x": 350,
+            "y": 700,
+            "width": 440,
+            "height": 248
+          },
+          "title": "Bald Guys",
+          "description": "A 3D multiplayer game where you play as a hair follicle, battling on Sammy’s head to be the last one standing.",
+          "genre": "3D Multiplayer Action",
+          "engine": "Godot",
+          "technologies": [],
+          "gameplayVideo": "/assets/games/bald-guys.mp4",
+          "poster": {
+            "src": "/assets/games/bald-guys-poster.jpg",
+            "alt": "Bald Guys gameplay: colorful hair characters battling on a head"
+          },
+          "projectUrl": "https://debriis.itch.io/bald-guys"
         }
       ]
     },
@@ -118,19 +140,224 @@
       "sourceUrl": "https://github.com/Debriis/Fricked",
       "liveUrl": "https://fricked.vercel.app/",
       "position": {
-        "x": 780,
-        "y": -620,
+        "x": 350,
+        "y": -700,
         "rotation": 0
       },
       "boardPreview": {
-        "src": "/assets/apps/fricked.png",
-        "alt": "FRICKED attendance and academics app",
-        "width": 240,
-        "height": 240,
-        "shape": "image"
+        "src": "/assets/projects/fricked-phone-0.webp",
+        "alt": "FRICKED app logo in an iPhone frame",
+        "width": 390,
+        "height": 546,
+        "shape": "phone"
       },
       "detailTheme": "dark",
       "accent": "#f05120"
+    },
+    {
+      "id": "beyond-basic",
+      "channel": 5,
+      "title": "Beyond Basic",
+      "category": "Web Development",
+      "description": "A website I built for Beyond Basic, a startup offering branding and digital solutions. Browse its NFC cards, product collection, and customization options.",
+      "sample": false,
+      "thumbnail": {
+        "src": "/assets/projects/beyond-home.png",
+        "alt": "Beyond Basic mobile website home"
+      },
+      "images": [
+        {
+          "src": "/assets/projects/beyond-home.png",
+          "alt": "Beyond Basic home"
+        },
+        {
+          "src": "/assets/projects/beyond-collection.png",
+          "alt": "Beyond Basic product collection"
+        },
+        {
+          "src": "/assets/projects/beyond-product.png",
+          "alt": "Beyond Basic NFC card product"
+        }
+      ],
+      "technologies": [],
+      "liveUrl": "https://client-1-mridul.vercel.app/",
+      "position": {
+        "x": -350,
+        "y": -700,
+        "rotation": 0
+      },
+      "boardPreview": {
+        "src": "/assets/projects/beyond-phone-2.webp",
+        "alt": "Beyond Basic home, product collection, and NFC card screens in phone frames",
+        "width": 390,
+        "height": 546,
+        "shape": "phone",
+        "screens": [
+          {
+            "src": "/assets/projects/beyond-phone-0.webp",
+            "alt": "Beyond Basic mobile website"
+          },
+          {
+            "src": "/assets/projects/beyond-phone-1.webp",
+            "alt": "Beyond Basic mobile website"
+          },
+          {
+            "src": "/assets/projects/beyond-phone-2.webp",
+            "alt": "Beyond Basic mobile website"
+          }
+        ]
+      },
+      "detailTheme": "dark",
+      "accent": "#ff2020"
+    },
+    {
+      "id": "codegrade-ai",
+      "channel": 6,
+      "title": "CodeGrade AI",
+      "category": "Web Application",
+      "description": "An online IDE and classroom dashboard for teachers and students. Teachers assign coding tasks, students submit their answers, and AI reviews the submissions.",
+      "sample": false,
+      "thumbnail": {
+        "src": "/assets/projects/codegrade.webp",
+        "alt": "CodeGrade AI classroom sign-in with a retro television interface"
+      },
+      "images": [
+        {
+          "src": "/assets/projects/codegrade.webp",
+          "alt": "CodeGrade AI classroom sign-in"
+        }
+      ],
+      "technologies": [],
+      "sourceUrl": "https://github.com/Debriis/Codegrade",
+      "position": {
+        "x": -1050,
+        "y": 700,
+        "rotation": 0
+      },
+      "boardPreview": {
+        "src": "/assets/projects/codegrade.webp",
+        "alt": "CodeGrade AI retro classroom dashboard preview",
+        "width": 480,
+        "height": 250,
+        "shape": "image"
+      },
+      "detailTheme": "dark",
+      "accent": "#e77d3c"
+    },
+    {
+      "id": "rentalco",
+      "channel": 7,
+      "title": "RentalCo",
+      "category": "UI / UX Design",
+      "description": "A clean mobile furniture-rental experience, designed in Figma—from discovery and product details to cart and rental plans.",
+      "sample": false,
+      "thumbnail": {
+        "src": "/assets/projects/rental-discovery.png",
+        "alt": "RentalCo furniture discovery design"
+      },
+      "images": [
+        {
+          "src": "/assets/projects/rental-discovery.png",
+          "alt": "RentalCo discovery"
+        },
+        {
+          "src": "/assets/projects/rental-detail.png",
+          "alt": "RentalCo product details"
+        },
+        {
+          "src": "/assets/projects/rental-cart.png",
+          "alt": "RentalCo rental cart"
+        }
+      ],
+      "technologies": [
+        "Figma"
+      ],
+      "liveUrl": "https://www.figma.com/design/FI9umyMoxjBtnDbg5joZNG/RentalCo---Furniture-rental-assessment?node-id=0-1",
+      "position": {
+        "x": 700,
+        "y": 0,
+        "rotation": 0
+      },
+      "boardPreview": {
+        "src": "/assets/projects/rental-phone-2.webp",
+        "alt": "RentalCo discovery, product details, and cart designs in phone frames",
+        "width": 390,
+        "height": 546,
+        "shape": "phone",
+        "screens": [
+          {
+            "src": "/assets/projects/rental-phone-0.webp",
+            "alt": "RentalCo mobile UI design"
+          },
+          {
+            "src": "/assets/projects/rental-phone-1.webp",
+            "alt": "RentalCo mobile UI design"
+          },
+          {
+            "src": "/assets/projects/rental-phone-2.webp",
+            "alt": "RentalCo mobile UI design"
+          }
+        ]
+      },
+      "detailTheme": "dark",
+      "accent": "#c78e22",
+      "liveLabel": "View Figma design"
+    },
+    {
+      "id": "ankit-trading-company",
+      "channel": 8,
+      "title": "Ankit Trading Company",
+      "category": "Web Development",
+      "description": "A website for a local scrap and recycling business, improving its online presence and making customer enquiries easier.",
+      "sample": false,
+      "thumbnail": {
+        "src": "/assets/projects/ankit-home.png",
+        "alt": "Ankit Trading Company website home"
+      },
+      "images": [
+        {
+          "src": "/assets/projects/ankit-home.png",
+          "alt": "Ankit Trading Company home"
+        },
+        {
+          "src": "/assets/projects/ankit-about.png",
+          "alt": "About Ankit Trading Company"
+        },
+        {
+          "src": "/assets/projects/ankit-materials.png",
+          "alt": "Scrap and recyclable materials"
+        }
+      ],
+      "technologies": [],
+      "liveUrl": "https://ankit-omega-beige.vercel.app/",
+      "position": {
+        "x": 1050,
+        "y": -700,
+        "rotation": 0
+      },
+      "boardPreview": {
+        "src": "/assets/projects/ankit-phone-2.webp",
+        "alt": "Ankit Trading Company mobile website",
+        "width": 390,
+        "height": 546,
+        "shape": "phone",
+        "screens": [
+          {
+            "src": "/assets/projects/ankit-phone-0.webp",
+            "alt": "Ankit Trading Company about page"
+          },
+          {
+            "src": "/assets/projects/ankit-phone-1.webp",
+            "alt": "Ankit Trading Company materials page"
+          },
+          {
+            "src": "/assets/projects/ankit-phone-2.webp",
+            "alt": "Ankit Trading Company home page"
+          }
+        ]
+      },
+      "detailTheme": "dark",
+      "accent": "#e7252c"
     }
   ]
 }

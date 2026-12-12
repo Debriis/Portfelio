@@ -4,7 +4,6 @@ import type { Profile } from "../../../../shared/types";
 import type { ArtworkOrigin } from "./Identity";
 import { IdentityArtwork } from "./IdentityArtwork";
 import { CrtOptics } from "./CrtOptics";
-import { HelpBadge, ContactBadge } from "./Stickers";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { motion } from "../../animations/settings";
 import { passedDragThreshold, type Point } from "../board/geometry";
@@ -14,15 +13,11 @@ export function IdentityView({
   origin,
   shortcuts,
   onClose,
-  onHelp,
-  onContact,
 }: {
   profile: Profile;
   origin: ArtworkOrigin;
   shortcuts: boolean;
   onClose: () => void;
-  onHelp: () => void;
-  onContact: () => void;
 }) {
   const ref = useDialogFocus(),
     scene = useRef<HTMLDivElement>(null),
@@ -146,20 +141,6 @@ export function IdentityView({
         />
         <CrtOptics />
       </div>
-      <button
-        className="help-sticker expanded-help"
-        aria-label="Help: keys and gestures"
-        onClick={onHelp}
-      >
-        <HelpBadge />
-      </button>
-      <button
-        className="contact-sticker expanded-contact"
-        aria-label="Contact Ayush"
-        onClick={onContact}
-      >
-        <ContactBadge />
-      </button>
       <button className="scene-back" onClick={() => setClosing(true)}>
         BACK TO BOARD ×
       </button>

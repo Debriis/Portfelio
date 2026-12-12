@@ -8,9 +8,10 @@ import { safeUrl } from '../../services/api';
 import './board-games.css';
 
 /** A separate, persistent game on the board. Camera focus reveals its caption. */
-export function GameShowcaseCard({ game, index, selected, select }: {
+export function GameShowcaseCard({ game, index, mobile, selected, select }: {
   game: GameShowcase;
   index: number;
+  mobile: { row: number; style: Record<string, number> };
   selected: boolean;
   select: (button: HTMLButtonElement, keyboard: boolean) => void;
 }) {
@@ -70,7 +71,9 @@ export function GameShowcaseCard({ game, index, selected, select }: {
 
   const playLabel = paused || blocked || (reduced && !manualPlay) ? 'Play preview' : 'Pause preview';
   return (
-    <div ref={root} className="board-game board-item" data-selected={selected} style={{
+    <div ref={root} className="board-game board-item" data-selected={selected}
+      data-mobile-row={mobile.row} style={{
+      ...mobile.style,
       left: `${position.x / 19.2}vw`, top: `${position.y / 19.2}vw`,
       width: `clamp(145px, ${position.width / 19.2}vw, ${position.width}px)`,
       aspectRatio: `${position.width} / ${position.height}`,
@@ -87,7 +90,7 @@ export function GameShowcaseCard({ game, index, selected, select }: {
       <BoardItemCaption category={`GAME / ${game.genre}`} title={game.title}
         description={game.description} selected={selected}>
         <p className="board-game-meta" data-crt-text>
-          {game.engine || 'Engine pending'} · {game.technologies.length ? game.technologies.join(' / ') : 'Technologies pending'}
+          {[game.engine, ...game.technologies.filter(t => t !== game.engine)].filter(Boolean).join(' · ')}
         </p>
         {(!source || failed || game.placeholder) && <p className="board-game-status" data-crt-text>
           {failed ? 'Preview unavailable · poster shown' : game.placeholder ? 'Placeholder · gameplay and details pending' : 'Gameplay to be added'}

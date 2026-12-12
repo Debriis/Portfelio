@@ -6,6 +6,7 @@ import {
   passedDragThreshold,
   pressedView,
   frameBoardItem,
+  wheelZoomFactor,
 } from "./geometry";
 
 test('game framing centers distant board items and leaves space below for text', () => {
@@ -16,9 +17,9 @@ test('game framing centers distant board items and leaves space below for text',
     const item = { x: -810, y: 650, width: 440, height: 248 };
     const camera = frameBoardItem(item, viewport);
     assert(Math.abs(viewport.originX + camera.x + item.x * camera.scale - viewport.width / 2) < 1e-8);
-    assert(Math.abs(viewport.originY + camera.y + item.y * camera.scale - viewport.height * .38) < 1e-8);
-    assert(camera.scale >= .45 && camera.scale <= 2.2);
-    assert(item.height * camera.scale <= viewport.height * .43 + 1e-8);
+    assert(Math.abs(viewport.originY + camera.y + item.y * camera.scale - viewport.height * (viewport.width < 600 ? .34 : .38)) < 1e-8);
+    assert(camera.scale >= .8 && camera.scale <= 2.2);
+    assert(item.height * camera.scale <= viewport.height * (viewport.width < 600 ? .38 : .5) + 1e-8);
   }
 });
 
@@ -97,6 +98,16 @@ test("zoom clamps both extremes and safely preserves anchoring", () => {
   );
   assert.equal(
     zoomAt({ x: 0, y: 0, scale: 1 }, { x: 4, y: 9 }, 0.001).scale,
-    0.45,
+    0.8,
   );
+});
+
+test('large wheel events stay controlled and line units match pixel units', () => {
+  assert(wheelZoomFactor(10000) > .8);
+  assert(wheelZoomFactor(-10000) < 1.2);
+  assert.equal(wheelZoomFactor(1, 1), wheelZoomFactor(16));
+  assert.equal(wheelZoomFactor(0), 1);
+  let view = { x: 0, y: 0, scale: 1 };
+  for (let i = 0; i < 30; i++) view = zoomAt(view, { x: 10, y: 20 }, wheelZoomFactor(100));
+  assert.equal(view.scale, .8);
 });

@@ -200,3 +200,71 @@ Removed the comic burst asset, title pop keyframes and special GPU burst handlin
 Removed the project Back button. Escape, zoom-out, pinch-out and drag behavior remain. Self-hosted official Google Fonts Poppins Regular, Medium and ExtraBold with its OFL license. Project captions now use Poppins throughout: desktop title 48px, category 22px and description 20px, with smaller responsive sizes on mobile. No new decorations or content were added; the main Ayush view is unchanged. The CRT text cache now tracks font readiness so downloaded fonts replace its initial fallback raster.
 
 Frontend TypeScript and production build passed. Browser verified Poppins loaded, no .board-back element, WebGL error 0, and Escape return. At 390 x 844, enlarged text remained readable and horizontal overflow was false; viewport override reset. Screenshots: screenshots/poppins-project-no-back.png and screenshots/poppins-project-mobile.png.
+
+## December 11, 2026 — dim halftone star background
+
+Added the user's supplied ascii-art.png as /assets/star-background.png. The pattern tiles across the portfolio with a faint outer layer and a 12% opacity CRT scene layer. Inside the CRT it follows board pan and zoom and is composited before previews, videos, and labels. Replaced the former background dot lattice; fixed glass, scanlines, frame, shiver, and side fringe remain. The DOM/canvas fallback uses the same dim tiled asset below content. No new animation or dependency was introduced.
+
+Frontend TypeScript and production build passed. Browser checks showed the default board and selected Bald Guys view with visible dim stars, unobscured media and readable text, WebGL error 0 and no console errors. Physical mobile and non-WebGL fallback rendering were not freshly exercised. Screenshot: screenshots/dim-star-game-background.jpg.
+
+## December 11, 2026 — soften star repeat boundaries
+
+Replaced hard image repeats with 16% feathered edges and overlapping tiles, including the canvas fallback. Background strength reduced from 12% to 7.5%; outer artwork uses one faint, masked cover image instead of a separate repeating grid. Components remain drawn over the pattern. Frontend TypeScript passed. Browser full reload confirmed smooth background joins and WebGL error 0. Screenshot: screenshots/blended-star-background.jpg.
+
+## December 11, 2026 — complete stars only
+
+Stopped repeating the supplied photograph because it contains cropped stars. A small authored halftone SVG now renders as individual complete stars, placed with safe margins inside the CRT. Shared starField geometry drives WebGL and canvas fallback and limits zoom-related size changes so no star is cut by the viewport. Removed the cropped exterior image and obsolete feathered-tile path. Stars remain dim and behind scene components. TypeScript and production build passed; browser reload showed complete stars and WebGL error 0. Screenshot: screenshots/full-star-background.jpg.
+
+## December 12, 2026 — responsive board composition
+
+The complete-star experiment above was subsequently reverted at the user's request; the feathered image background remains. Mobile board previews now use separate two-column positions, with row spacing calculated from the tallest preview. The portrait Ayush illustration has its own clear central area. On short phones, project rows begin below the initial view and remain reachable by dragging. Mobile vertical drag bounds expand with additional rows. Desktop positions, background, shiver, zoom and project interactions are preserved.
+
+Frontend TypeScript and production build passed. Browser checked 390 x 844 and 320 x 568, no horizontal page overflow, separate previews, game opening/Escape return, and dragging to project rows on the compact phone. Physical touch remains to be checked on a device.
+
+
+## December 12, 2026 — Beyond Basic, CodeGrade AI and RentalCo
+
+Added three separate data-driven board items with supplied links and content. Beyond Basic and RentalCo use reusable three-phone previews which fan on hover/focus/selection. RentalCo screens were exported from the supplied Figma file; other screenshots came from the user. See PROJECT-PREVIEWS.md for provenance and regeneration. No reference artwork was copied. WebGL now respects contain proportions and browser text line breaks, avoiding clipped hyphenated captions. Mobile focused items sit slightly higher with more caption space.
+
+Backend/frontend TypeScript and production build passed; all 12 tests passed with localhost access. Targeted oxlint reported zero errors and three existing Board hook/ref warnings. Browser verified all new assets loaded, new project links, selected phone stacks, CodeGrade screenshot, Escape return and mobile captions at 390 x 844. All eight project/game items plus Ayush had no intersecting layout bounds and no horizontal page overflow. WebGL error remained 0. Physical touch still needs device testing.
+
+
+## December 12, 2026 — board rhythm, bounded zoom and selectable phone cards
+
+Compared the live inspiration's sparse board composition and the supplied stacked-screen reference. Centered the board origin, reduced Ayush's desktop width to 36vw, aligned supporting items to shared row/column centers, reduced oversized game/desktop previews and increased vertical separation. Mobile previews use 34vw widths with 72px row spacing. The 80% minimum zoom replaces 45%, and normalized wheel steps are capped to prevent jumps. Existing pan, press depth, cursor drift and shiver remain.
+
+Beyond Basic and RentalCo side phones now select the front screen on click/tap, with Left/Right keys and accessible side controls. Media stays in the same project view. Phone source frames are upright so every screen can move into the front slot. Browser verified mouse selection, keyboard cycling, mobile selection, Escape return, repeated wheel events stopping at exactly 0.8, no mobile item intersections/overflow, and GPU error 0. TypeScript/build and all 13 tests passed. Physical touch remains unverified.
+
+## December 12, 2026 — Ankit Trading Company
+
+Added the local-business website as channel 8 with supplied Home/About/Materials screenshots, selectable phone mockups and live link. Appended a spaced desktop row and reused automatic mobile positioning. Pan bounds now account for all board content on desktop as well as mobile, keeping additional rows reachable at every zoom level.
+
+Production build/TypeScript and all 13 tests passed. Browser verified desktop and phone framing, loaded screenshots, side-screen selection, exact live link, no horizontal page overflow and WebGL error 0. No sales metrics or unprovided technologies were added.
+
+
+## December 12, 2026 — larger reference-inspired preview scale
+
+Increased phone stacks from 300 x 420 to 390 x 546, game previews to 440 x 248 (poster 384 x 305), FRICKED to 300 square, and CodeGrade to 480 x 250. Main artwork now uses 40vw desktop width. Portrait board previews use 40vw with a 200px cap, with the existing automatic row spacing. Focused desktop media uses up to 50% viewport height. The 80% zoom floor, spacing coordinates and all interactions are preserved.
+
+Compared live reference and local screenshots after reconnecting the browser. Browser checked enlarged desktop board, portrait layout with no intersecting item bounds/horizontal overflow, and Ankit's long title, description and link in phone and compact desktop detail views. WebGL error 0. Viewport overrides did not always equal requested CSS dimensions, so no exact device/pixel-match claim is made. Production build/TypeScript and all 13 tests passed.
+
+
+## December 12, 2026 — staggered board arrangement
+
+Replaced aligned desktop columns with alternating rows: previews sit over the gaps in neighboring rows (half-column offsets), with Ayush centered in the middle row. Current preview sizes, 80% zoom floor, captions and interactions are unchanged. Mobile placement alternates pairs and centered items, with per-row heights retained for safe spacing as projects are added.
+
+Production build and TypeScript passed. Browser screenshots confirmed offset desktop rows, with no intersecting board-item bounds on desktop or portrait mobile and no mobile horizontal page overflow. WebGL error 0.
+
+
+## December 12, 2026 — three rows around centered Ayush
+
+Removed the fourth desktop row. Top: Beyond Basic, FRICKED and Ankit Trading Company. Middle: Trishool, Ayush, RentalCo. Bottom: CodeGrade AI, The Last Lala-Bye, Bald Guys, Chukandar. Staggered half-column spacing is retained. Mobile now uses the same three logical rows, with outer items reached by horizontal board panning rather than extra vertical rows. Row clearance accounts for the tallest preview; sizes, zoom and interactions remain.
+
+Production build/TypeScript passed. Browser confirmed three row centers on desktop and mobile, Ayush centered to within cursor-drift tolerance, no mobile item-bound intersections or horizontal page overflow, and GPU error 0.
+
+
+## December 12, 2026 — iPhone finish and rounder rectangles
+
+Regenerated Beyond Basic, RentalCo and Ankit phone screens with a slim rim, rounded edge-to-edge glass and an inset Dynamic Island. FRICKED now uses its supplied logo in the same frame, without fabricating app UI. Phone stack switching and the three-row composition remain. Rectangular board previews, including Ayush, now use 24px corners; WebGL reads the DOM radius and applies it at the rendered scale.
+
+Production build/TypeScript passed. Inspected generated phone art and browser-selected RentalCo/Trishool, verified side-screen switching, all phone assets loaded, computed 24px radius, and WebGL error 0.

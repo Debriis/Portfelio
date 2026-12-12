@@ -16,6 +16,15 @@ body {
   display: block;
   overflow: hidden;
 }
+.portfolio::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/assets/star-background.png') center / cover no-repeat;
+  opacity: .025;
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 85%);
+  pointer-events: none;
+}
 .outer-label,
 .console,
 .screen-status,
@@ -101,12 +110,12 @@ body {
 }
 .board-world {
   top: 50%;
-  left: 51.3%;
+  left: 50%;
 }
 .identity {
   left: 0;
   top: 0;
-  width: min(46vw, 86svh);
+  width: min(40vw, 78svh);
   height: auto;
   aspect-ratio: 2;
   transform: translate(-50%, -50%);
@@ -123,7 +132,7 @@ body {
   background: none;
   outline-offset: 7px;
   cursor: pointer;
-  border-radius: 2.5%;
+  border-radius: 24px;
   overflow: hidden;
   padding: 0;
 }
@@ -377,8 +386,8 @@ body {
     border-radius: 8% / 4%;
   }
   .identity {
-    width: min(52vw, 26svh);
-    height: 52svh;
+    width: min(48vw, 26svh);
+    height: 38svh;
     aspect-ratio: auto;
     transform: translate(-50%, -50%);
     left: 0;

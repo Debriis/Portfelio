@@ -29,7 +29,13 @@ Edit the Games project's `games` array in `backend/src/data/portfolio.json`. Eac
 
 Put media under `frontend/public/assets/games/`. MP4 and WebM are supported through the same video field. Omit missing engine, video, and links; use an empty technologies array until confirmed. Set `placeholder: true` for an entirely provisional game, or `detailsPending: true` for a provided game with unfinished metadata. Entries without video display their poster and a gameplay-pending label when selected. `boardPosition` uses the same 1920-wide design coordinates as the other board items. Give each game its own position and preview dimensions; framing adapts to desktop and portrait screens.
 
-The original supplied platformer clip remains **Untitled game** until its name and details are confirmed. **The Last Lullaby** remains a separate poster-based game. **Chukandar** replaces the future-game placeholder with its own board position, official cover, user-supplied gameplay recording, and [itch.io page](https://debriis.itch.io/chukandar). Its engine and description were verified from that page. Its 25.78-second recording was encoded to a 1280 × 720, 30 fps H.264 MP4 with no audio and front-loaded metadata (1.37 MB); the original recording is untouched. The browser loops the recording; its endpoints are not an authored seamless cut.
+The original platformer is now **Trishool**, per the user's confirmation: a Godot multiplayer platformer about Shiva and Isha collecting fragments and defeating Bhasmasur. Its existing gameplay asset is retained, with its [project link](https://valli81106.itch.io/trishul).
+
+**The Last Lala-Bye** (previously labeled The Last Lullaby) remains a separate poster-based game. Its Godot engine, 3D horror genre, and [project link](https://sammy-ryed.itch.io/the-last-lala-bye) are confirmed. No gameplay video has been fabricated.
+
+**Bald Guys** is a separate Godot 3D multiplayer game with its [project link](https://debriis.itch.io/bald-guys), user-supplied recording and extracted poster. Its 16-second recording is encoded as 1280 × 720 H.264 at 30 fps, without audio and with front-loaded metadata (655,891 bytes). The original remains untouched. It loops the supplied recording; its endpoints are not an authored seamless cut.
+
+**Chukandar** keeps its own board position, official cover, user-supplied gameplay recording, and [itch.io page](https://debriis.itch.io/chukandar). Its 25.78-second recording was encoded to a 1280 × 720, 30 fps H.264 MP4 with no audio and front-loaded metadata (1.37 MB); the original recording is untouched.
 
 **FRICKED** is a separate app at channel 4. Its logo and attendance, marks, and timetable description come from the [repository](https://github.com/Debriis/Fricked); its web-app link is listed in that repository's README.
 
