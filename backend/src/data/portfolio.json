@@ -103,7 +103,7 @@
           "id": "bald-guys",
           "boardPosition": {
             "x": 350,
-            "y": 700,
+            "y": -700,
             "width": 440,
             "height": 248
           },
@@ -141,7 +141,7 @@
       "liveUrl": "https://fricked.vercel.app/",
       "position": {
         "x": 350,
-        "y": -700,
+        "y": 700,
         "rotation": 0
       },
       "boardPreview": {
@@ -230,8 +230,8 @@
       "technologies": [],
       "sourceUrl": "https://github.com/Debriis/Codegrade",
       "position": {
-        "x": -1050,
-        "y": 700,
+        "x": 1050,
+        "y": -700,
         "rotation": 0
       },
       "boardPreview": {
@@ -331,8 +331,8 @@
       "technologies": [],
       "liveUrl": "https://ankit-omega-beige.vercel.app/",
       "position": {
-        "x": 1050,
-        "y": -700,
+        "x": -1050,
+        "y": 700,
         "rotation": 0
       },
       "boardPreview": {

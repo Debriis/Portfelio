@@ -14,7 +14,7 @@ export function CrtRenderer() {
     function active() {
       return (
         !root.closest("[inert]") &&
-        !root.querySelector(".teletext") &&
+        !root.querySelector(".teletext,.signal") &&
         !lost &&
         !failed
       );
