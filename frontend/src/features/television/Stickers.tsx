@@ -24,7 +24,7 @@ export function HelpBadge() {
     </svg>
   );
 }
-export function ContactBadge() {
+export function ContactBadge({ openToWork = false }: { openToWork?: boolean }) {
   return (
     <svg viewBox="0 0 300 180" aria-hidden="true">
       <path
@@ -45,13 +45,13 @@ export function ContactBadge() {
         fontWeight="900"
       >
         <text x="153" y="85" fontSize="39">
-          LET’S
+          {openToWork ? "OPEN" : "LET’S"}
         </text>
         <text x="153" y="118" fontSize="39">
-          TALK
+          {openToWork ? "TO WORK" : "TALK"}
         </text>
         <text x="153" y="140" fontSize="12">
-          Say hello
+          {openToWork ? "Let’s talk" : "Say hello"}
         </text>
       </g>
     </svg>

@@ -14,6 +14,7 @@ uniform float uRadius;
 uniform float uFocus;
 uniform float uOpacity;
 uniform float uFeather;
+uniform float uBottomFade;
 out vec4 color;
 void main(){
  vec2 p=(vUv-.5)*uRectSize;
@@ -26,7 +27,15 @@ void main(){
  }
  vec4 sampleColor=texture(uImage,uCrop.xy+vUv*uCrop.zw);
  if(uFocus>.5&&d>-2.5)sampleColor=vec4(1.,.95,0.,1.);
- color=vec4(sampleColor.rgb,sampleColor.a*edge*uOpacity);
+ float bottom=mix(1.,1.-smoothstep(.82,1.,vUv.y),uBottomFade);
+ // Portrait-only lower corners soften the photograph's cropped shoulders.
+ if(uBottomFade>.5&&vUv.y>.5){
+  float r=min(uRectSize.x,uRectSize.y)*.24;
+  vec2 shoulder=abs(p)-(uRectSize*.5-vec2(r));
+  float cut=length(max(shoulder,0.))+min(max(shoulder.x,shoulder.y),0.)-r;
+  edge*=1.-smoothstep(-1.5,1.5,cut);
+ }
+ color=vec4(sampleColor.rgb,sampleColor.a*edge*uOpacity*bottom);
 }`;
 export const glassVertex = `#version 300 es
 in vec2 aPoint;
@@ -43,6 +52,7 @@ uniform float uTime;
 uniform float uCurvature;
 uniform float uChroma;
 uniform float uSideFringe;
+uniform vec2 uSideBand;
 uniform float uScan;
 uniform float uGrain;
 out vec4 color;
@@ -93,7 +103,7 @@ void main(){
  float dots=0.;
  vec3 picture=vec3(imageAt(clamp(safe+split,0.,1.),dots).r,imageAt(safe,dots).g,imageAt(clamp(safe-split,0.,1.),dots).b);
  // Only horizontal distance activates the added effect. No top/bottom band.
- float side=smoothstep(.56,.98,abs(p.x));
+ float side=smoothstep(uSideBand.x,uSideBand.y,abs(p.x));
  float reach=sign(p.x)*uSideFringe*side*side;
  if(abs(reach)*uResolution.x>.35) picture=sideFringeAt(safe,split,reach,dots);
  float scan=1.-uScan*(.5+.5*sin(pixel.y*3.14159265));

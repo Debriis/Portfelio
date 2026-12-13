@@ -12,6 +12,7 @@ type Tex = {
   height: number;
   source: string;
 };
+type MediaSource = HTMLImageElement | HTMLVideoElement | HTMLCanvasElement;
 function program(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   const shaders = [
     [gl.VERTEX_SHADER, vertex],
@@ -56,7 +57,13 @@ export function createCrtRenderer(
     frameTexture = gl.createTexture()!;
   const vaoScene = gl.createVertexArray()!,
     vaoGlass = gl.createVertexArray()!;
-  const textures = new Map<HTMLImageElement | HTMLVideoElement, Tex>();
+  const textures = new Map<MediaSource, Tex>();
+  const connectIcons = new Map<SVGSVGElement, HTMLImageElement>();
+  const line = document.createElement('canvas');
+  line.width = line.height = 1;
+  const lineContext = line.getContext('2d')!;
+  lineContext.fillStyle = '#fff';
+  lineContext.fillRect(0, 0, 1, 1);
   const textTextures = new Map<HTMLElement, { key: string; tex: Tex }>();
   const background = new Image();
   background.src = '/assets/star-background.png';
@@ -74,6 +81,7 @@ export function createCrtRenderer(
     "uFocus",
     "uOpacity",
     "uFeather",
+    "uBottomFade",
     "uImage",
   ]);
   const g = locations(glass, [
@@ -85,6 +93,7 @@ export function createCrtRenderer(
     "uCurvature",
     "uChroma",
     "uSideFringe",
+    "uSideBand",
     "uScan",
     "uGrain",
   ]);
@@ -111,18 +120,20 @@ export function createCrtRenderer(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
-  function textureFor(image: HTMLImageElement | HTMLVideoElement) {
+  function textureFor(image: MediaSource) {
     const video = image instanceof HTMLVideoElement;
-    const iw = video ? image.videoWidth : image.naturalWidth;
-    const ih = video ? image.videoHeight : image.naturalHeight;
-    if (!iw || (video ? image.readyState < 2 || !!image.error : !image.complete)) return null;
-    const source = image.currentSrc || image.src,
+    const live = image instanceof HTMLCanvasElement;
+    const iw = live ? image.width : video ? image.videoWidth : image.naturalWidth;
+    const ih = live ? image.height : video ? image.videoHeight : image.naturalHeight;
+    if (!iw || (!live && (video ? image.readyState < 2 || !!image.error : !image.complete))) return null;
+    const source = live ? 'live-canvas' : image.currentSrc || image.src,
       old = textures.get(image);
     if (old?.source === source) {
-      if (video && old.frame !== image.currentTime) {
+      if (live || (video && old.frame !== image.currentTime)) {
         gl.bindTexture(gl.TEXTURE_2D, old.texture);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-        old.frame = image.currentTime;
+        old.frame = video ? image.currentTime : undefined;
+        old.width = iw; old.height = ih;
       }
       return old;
     }
@@ -201,6 +212,7 @@ export function createCrtRenderer(
     focus = false,
     opacity = 1,
     feather = 0,
+    bottomFade = 0,
   ) {
     if (w <= 0 || h <= 0) return;
     gl.bindTexture(gl.TEXTURE_2D, tex.texture);
@@ -211,6 +223,7 @@ export function createCrtRenderer(
     gl.uniform1f(s.uFocus, focus ? 1 : 0);
     gl.uniform1f(s.uOpacity, opacity);
     gl.uniform1f(s.uFeather, feather);
+    gl.uniform1f(s.uBottomFade, bottomFade);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
   function drawGameText(node: HTMLElement, rootRect: DOMRect, sx: number, sy: number, opacity: number) {
@@ -231,7 +244,8 @@ export function createCrtRenderer(
       ctx.font = style.font;
       ctx.fillStyle = style.color;
       ctx.textBaseline = 'middle';
-      ctx.textAlign = 'center';
+      const alignedLeft = !!node.closest('.connect-view');
+      ctx.textAlign = alignedLeft ? 'left' : 'center';
       const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.3;
       // Reuse browser line breaks, including hyphens and em dashes. Independent
       // canvas word wrapping can add a line and clip the first/last text row.
@@ -254,7 +268,7 @@ export function createCrtRenderer(
       const top = (node.offsetHeight - lines.length * lineHeight) / 2;
       lines.forEach((line, index) => {
         const value = style.textTransform === 'uppercase' ? line.trim().toUpperCase() : line.trim();
-        const x = node.offsetWidth / 2, y = top + lineHeight * (index + .5);
+        const x = alignedLeft ? 0 : node.offsetWidth / 2, y = top + lineHeight * (index + .5);
         if (node.matches('h2,.board-item-description')) {
           ctx.strokeStyle = '#080808';
           ctx.lineWidth = node.matches('h2') ? 2 : 1;
@@ -283,7 +297,8 @@ export function createCrtRenderer(
         sy = h / r.height;
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.viewport(0, 0, width, height);
-      gl.clearColor(0, 0, 0, 0);
+      const connect = root.matches('.connect-view');
+      gl.clearColor(0, 0, 0, connect ? 1 : 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -292,6 +307,64 @@ export function createCrtRenderer(
       gl.activeTexture(gl.TEXTURE0);
       gl.uniform1i(s.uImage, 0);
       gl.uniform2f(s.uSize, w, h);
+      if (connect) {
+        const drawAt = (media: MediaSource, node: Element, bottomFade = 0) => {
+          const tex = textureFor(media);
+          if (!tex) return;
+          const box = node.getBoundingClientRect();
+          quad(tex, (box.left - r.left) * sx, (box.top - r.top) * sy,
+            box.width * sx, box.height * sy, [0, 0, 1, 1], 0, false, 1, 0, bottomFade);
+        };
+        const portrait = root.querySelector<HTMLElement>('.halftone-reveal');
+        const live = portrait?.dataset.ready === 'true' &&
+          !matchMedia('(prefers-reduced-motion:reduce)').matches;
+        const media = portrait?.querySelector<HTMLCanvasElement | HTMLImageElement>(
+          live ? '.halftone-reveal-canvas' : '.halftone-reveal-fallback');
+        if (media) {
+          if (live) drawAt(media, media, 1);
+          else {
+            // Fallback photos retain their contain fit, rather than stretching.
+            const tex = textureFor(media);
+            if (tex) {
+              const box = media.getBoundingClientRect();
+              const scale = Math.min(box.width / tex.width, box.height / tex.height);
+              const pw = tex.width * scale, ph = tex.height * scale;
+              quad(tex, (box.left - r.left + (box.width - pw) / 2) * sx,
+                (box.top - r.top + (box.height - ph) / 2) * sy, pw * sx, ph * sy,
+                [0, 0, 1, 1], 0, false, 1, 0, 1);
+            }
+          }
+        }
+        for (const svg of root.querySelectorAll<SVGSVGElement>('.connect-icon')) {
+          let icon = connectIcons.get(svg);
+          if (!icon) {
+            const copy = svg.cloneNode(true) as SVGSVGElement;
+            copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            copy.setAttribute('width', '64'); copy.setAttribute('height', '64');
+            icon = new Image();
+            icon.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+            connectIcons.set(svg, icon);
+          }
+          drawAt(icon, svg);
+        }
+        for (const text of root.querySelectorAll<HTMLElement>('[data-crt-text]'))
+          drawGameText(text, r, sx, sy, 1);
+        const lineTex = textureFor(line)!;
+        for (const link of root.querySelectorAll<HTMLElement>('.connect-destinations a')) {
+          const box = link.getBoundingClientRect();
+          quad(lineTex, (box.left - r.left) * sx, (box.bottom - r.top - 1) * sy,
+            box.width * sx, sy, [0, 0, 1, 1], 0, false, .19);
+        }
+        const focused = root.querySelector<HTMLElement>(':focus-visible');
+        if (focused && focused !== root) {
+          const box = focused.getBoundingClientRect();
+          for (const [x, y, fw, fh] of [[box.left - 3, box.top - 3, box.width + 6, 2],
+            [box.left - 3, box.bottom + 1, box.width + 6, 2],
+            [box.left - 3, box.top - 3, 2, box.height + 6],
+            [box.right + 1, box.top - 3, 2, box.height + 6]])
+            quad(lineTex, (x - r.left) * sx, (y - r.top) * sy, fw * sx, fh * sy, [0, 0, 1, 1], 0, true);
+        }
+      } else {
       const backgroundWorld = root.querySelector<HTMLElement>('.board-world');
       const backgroundRect = backgroundWorld?.getBoundingClientRect();
       const backgroundScale = backgroundWorld ? new DOMMatrixReadOnly(getComputedStyle(backgroundWorld).transform).a : 1;
@@ -310,7 +383,7 @@ export function createCrtRenderer(
         : root.querySelectorAll<HTMLImageElement | HTMLVideoElement>(
             ".board img,.board video,.identity-boot img",
           );
-      const present = new Set(images);
+      const present = new Set<MediaSource>(images);
       present.add(background);
       for (const [image, tex] of textures)
         if (!present.has(image)) {
@@ -396,6 +469,7 @@ export function createCrtRenderer(
         }
         if (opacity > .001) drawGameText(text, r, sx, sy, opacity);
       }
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, width, height);
       gl.disable(gl.BLEND);
@@ -421,6 +495,11 @@ export function createCrtRenderer(
       gl.uniform1f(g.uCurvature, crtSettings.curvature);
       gl.uniform1f(g.uChroma, reduced ? 0.0003 : crtSettings.chroma);
       gl.uniform1f(g.uSideFringe, reduced ? 0 : crtSettings.sideFringe);
+      // Widen both horizontal bands on the narrow connect stage, where the
+      // portrait and links sit farther inside the glass than board previews.
+      const mobileConnect = connect && w <= 700;
+      gl.uniform2f(g.uSideBand, mobileConnect ? .35 : .56, mobileConnect ? .90 : .98);
+      canvas.dataset.sideFringeBand = mobileConnect ? 'mobile-balanced' : 'standard';
       gl.uniform1f(g.uScan, reduced ? 0.025 : crtSettings.scanlines);
       gl.uniform1f(g.uGrain, reduced ? 0 : crtSettings.grain);
       gl.drawArrays(gl.TRIANGLES, 0, 6);

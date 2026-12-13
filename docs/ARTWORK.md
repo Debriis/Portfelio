@@ -1,5 +1,13 @@
 # AYUSH studio artwork
 
+## About / connect portrait
+
+The active portrait is the supplied `IMG_20261017_180836335.jpg` mirror selfie. Its room background was removed with the built-in image editor, preserving the raised arm, phone, striped shirt, and transparent gap under the arm. The page loads the optimized transparent `frontend/public/assets/portrait/ayush-selfie-cutout.webp`.
+
+The first outdoor portrait and a later smiling beach portrait were tried and replaced. Their editable PNGs and unused WebP variants remain local for rollback and are not included in this update. The original supplied photographs are unchanged.
+
+The interactive portrait uses [React Bits Halftone Reveal](https://reactbits.dev/animations/halftone-reveal), vendored under `frontend/src/features/portrait/react-bits/` with its license. Its shaders match the source supplied by the user, apart from preserving cutout alpha. The user-supplied tuning uses 6px dots, a 45-degree angle, cream ink, dark paper, a 160px reveal radius, and a 1.2-second linger. Hover reveals photo color locally; clicking, tapping, or pressing Space/Enter triggers the component's expanding reveal. Autonomous wandering is disabled. Local adaptations include a static image fallback for reduced motion or unavailable WebGL. The renderer pauses when hidden/offscreen and releases its resources on close.
+
 The production assets are `frontend/public/assets/ayush-studio.jpg` (landscape) and `frontend/public/assets/ayush-studio-portrait.jpg` (mobile). They were generated with the built-in image-generation tool, then JPEG-encoded at quality 88. They are original replacement illustrations, not artwork copied from the reference creator. The raccoon is a fictional cartoon character, not a claim about Ayush's appearance or location.
 
 The lettering is baked into these images. Changing the profile's name or role still updates accessible content, but changing the illustrated lettering requires regenerating/replacing the artwork. The responsive source is chosen by `IdentityArtwork.tsx`.

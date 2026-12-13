@@ -1,0 +1,50 @@
+.corner-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  font-family: "Poppins", sans-serif;
+}
+.corner-links {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  right: auto;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: auto;
+  pointer-events: auto;
+}
+.corner-links-trigger {
+  display: block;
+  width: clamp(58px, 6vw, 86px);
+  padding: 0;
+  transition: transform 220ms ease-out;
+}
+.corner-links-trigger:hover { transform: rotate(8deg); }
+.corner-links-trigger svg { display: block; width: 100%; }
+.hire-sticker {
+  position: absolute;
+  bottom: clamp(10px, 2svh, 24px);
+  right: clamp(8px, 1.5vw, 24px);
+  width: clamp(152px, 17vw, 248px);
+  aspect-ratio: 5 / 3;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  text-decoration: none;
+}
+.hire-sticker-art {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transform: rotate(-4deg);
+  transition: opacity 180ms ease-out, transform 350ms cubic-bezier(.2,.75,.15,1);
+}
+.hire-sticker-art svg { display: block; width: 100%; height: 100%; }
+.hire-sticker:hover .hire-sticker-art,
+.hire-sticker:focus-visible .hire-sticker-art { transform: scale(1.04) rotate(0); }
+@media (hover: none) {
+  .hire-sticker-art { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .corner-controls * { transition: none; }
+}

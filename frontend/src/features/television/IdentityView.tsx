@@ -4,6 +4,8 @@ import type { Profile } from "../../../../shared/types";
 import type { ArtworkOrigin } from "./Identity";
 import { IdentityArtwork } from "./IdentityArtwork";
 import { CrtOptics } from "./CrtOptics";
+import { ConnectView } from "./ConnectView";
+import { CornerControls } from "./CornerControls";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { motion } from "../../animations/settings";
 import { passedDragThreshold, type Point } from "../board/geometry";
@@ -24,6 +26,7 @@ export function IdentityView({
     animation = useRef<Animation | null>(null),
     lastTransform = useRef("none");
   const [closing, setClosing] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   const gesture = useRef<{ origin: Point | null; dragged: boolean }>({
     origin: null,
     dragged: false,
@@ -130,7 +133,7 @@ export function IdentityView({
         e.currentTarget.style.setProperty("--look-y", "0");
       }}
     >
-      <div ref={scene} className="identity-scene">
+      <div ref={scene} className="identity-scene" inert={connecting}>
         <IdentityArtwork profile={profile} />
         <button
           className="scene-return"
@@ -141,9 +144,11 @@ export function IdentityView({
         />
         <CrtOptics />
       </div>
-      <button className="scene-back" onClick={() => setClosing(true)}>
+      <button className="scene-back" inert={connecting} onClick={() => setClosing(true)}>
         BACK TO BOARD ×
       </button>
+      <CornerControls profile={profile} disabled={connecting} onConnect={() => setConnecting(true)} />
+      {connecting && <ConnectView profile={profile} close={() => setConnecting(false)} />}
     </section>
   );
 }

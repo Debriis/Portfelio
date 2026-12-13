@@ -268,3 +268,9 @@ Production build/TypeScript passed. Browser confirmed three row centers on deskt
 Regenerated Beyond Basic, RentalCo and Ankit phone screens with a slim rim, rounded edge-to-edge glass and an inset Dynamic Island. FRICKED now uses its supplied logo in the same frame, without fabricating app UI. Phone stack switching and the three-row composition remain. Rectangular board previews, including Ayush, now use 24px corners; WebGL reads the DOM radius and applies it at the rendered scale.
 
 Production build/TypeScript passed. Inspected generated phone art and browser-selected RentalCo/Trishool, verified side-screen switching, all phone assets loaded, computed 24px radius, and WebGL error 0.
+
+## Connect view CRT rendering
+
+The connect/about stage now uses its own instance of the existing CRT renderer and shared glass shader. It composites the live React Bits portrait canvas, colored SVG icons, and DOM-measured link text, while retaining the DOM for accessible links and pointer/keyboard input. The main board renderer pauses while this stage is open. The black scene is opaque so the board texture does not bleed through. Scrolling content is separate from the fixed CRT canvas; the portrait keeps its bottom fade. Close stays above the optical layer.
+
+Verified desktop rendering, narrow-screen scrolling, portrait reveal, and return-to-board restoration with WebGL error 0 and no browser console errors. Frontend TypeScript, production build, targeted lint, and all 13 regression tests passed. Physical touch/pen and other browsers remain unverified.

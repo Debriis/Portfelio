@@ -14,6 +14,8 @@ import { CrtOptics } from "../features/television/CrtOptics";
 import type { ArtworkOrigin } from "../features/television/Identity";
 import { IntroStartup } from "../features/television/IntroStartup";
 import { CrtDefinitions } from "../features/television/CrtDefinitions";
+import { ConnectView } from "../features/television/ConnectView";
+import { CornerControls } from "../features/television/CornerControls";
 import "../styles/reference.css";
 function preference() {
   try {
@@ -279,10 +281,16 @@ export default function Portfolio() {
                 />
               )}
               {contact && data && (
-                <Contact profile={data.profile} close={close} />
+                <ConnectView profile={data.profile} close={close} />
               )}
             </div>
             <CrtOptics />
+            {data && !startup && !identity && <CornerControls profile={data.profile} disabled={contact} onConnect={() => {
+              rememberFocus();
+              setHelp(false);
+              setActive(null);
+              setContact(true);
+            }} />}
             {startup && data && (
               <IntroStartup
                 profile={data.profile}
@@ -348,55 +356,5 @@ export default function Portfolio() {
         />
       )}
     </>
-  );
-}
-import type { Profile } from "../../../shared/types";
-import { safeUrl } from "../services/api";
-import { useDialogFocus } from "../hooks/useDialogFocus";
-function Contact({ profile, close }: { profile: Profile; close: () => void }) {
-  const ref = useDialogFocus();
-  return (
-    <section
-      className="teletext contact-view"
-      ref={ref}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Contact Ayush"
-    >
-      <div className="teletext-header">
-        <span>HELLO, WORLD.</span>
-        <button onClick={close}>CLOSE ×</button>
-      </div>
-      <div className="contact-content">
-        <span className="contact-star" aria-hidden="true">
-          ✳
-        </span>
-        <h1>
-          LET’S MAKE
-          <br />
-          SOMETHING GOOD.
-        </h1>
-        {profile.availability && <p>{profile.availability}</p>}
-        {profile.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email) && (
-          <a href={`mailto:${profile.email}`}>{profile.email} ↗</a>
-        )}
-        {profile.socials
-          .filter((s) => safeUrl(s.url))
-          .map((s) => (
-            <a key={s.label} href={s.url} target="_blank" rel="noreferrer">
-              {s.label} ↗
-            </a>
-          ))}
-        {!profile.email && !profile.socials.some((s) => safeUrl(s.url)) && (
-          <p>
-            Contact details are coming soon.
-            <br />
-            For now, enjoy exploring.
-          </p>
-        )}
-        <button onClick={close}>BACK TO EXPLORING ↗</button>
-      </div>
-    </section>
   );
 }

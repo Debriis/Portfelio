@@ -1,0 +1,95 @@
+.connect-view.teletext {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+  font-family: "Poppins", sans-serif;
+  text-align: left;
+}
+.connect-view .connect-layout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(30px, 4vw, 72px);
+  padding: 70px 0 36px 8%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.connect-view > * { position: relative; }
+.connect-view .connect-close {
+  position: absolute;
+  z-index: 20;
+  top: 4svh;
+  right: 5vw;
+  padding: 10px;
+  font-size: 15px;
+  color: #fff000;
+}
+.connect-details { grid-column: 1; grid-row: 1; width: 100%; max-width: 480px; justify-self: end; }
+.connect-details h1 {
+  margin: 0 0 26px;
+  font-size: clamp(30px, 3.6vw, 58px);
+  line-height: 1.08;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+.connect-destinations { display: flex; flex-direction: column; }
+.connect-destinations a {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: clamp(50px, 6.8svh, 72px);
+  border-bottom: 1px solid #ffffff30;
+  text-decoration: none;
+  color: #fff;
+  font-size: clamp(18px, 1.9vw, 27px);
+  font-weight: 600;
+  transition: color 180ms ease-out, padding 220ms ease-out;
+}
+.connect-icon { width: 27px; height: 27px; flex: 0 0 27px; }
+.connect-destinations a:hover { color: #fff000; padding-left: 8px; }
+.connect-email { display: inline-block; margin-top: 24px; font-size: clamp(12px, 1.2vw, 16px); color: #fff; overflow-wrap: anywhere; }
+.connect-portrait {
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  width: 100%;
+  height: min(84svh, 900px);
+  max-width: 720px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0 0 24% 24%;
+  overflow: hidden;
+  justify-self: end;
+  transform: translateX(3vw);
+  /* Fade the photograph's bottom crop into the screen, keeping the hair silhouette. */
+  mask-image: linear-gradient(#000 82%, transparent 100%);
+}
+@media (max-width: 700px) {
+  .connect-view .connect-layout {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 78px 9% 0;
+    gap: 36px;
+  }
+  .connect-view .connect-close { top: 18px; right: 18px; }
+  .connect-details { grid-column: 1; grid-row: 2; max-width: none; justify-self: stretch; }
+  .connect-details h1 { font-size: clamp(29px, 7vw, 40px); margin-bottom: 20px; }
+  .connect-destinations a { min-height: 50px; font-size: 19px; }
+  .connect-portrait { grid-column: 1; grid-row: 1; height: 520px; max-height: 68svh; justify-self: end; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connect-view, .connect-view * { animation: none; transition: none; }
+}
+.identity-expanded:has(.connect-view) .scene-back { visibility: hidden; }
+.connect-view.gpu-active .connect-details,
+.connect-view.gpu-active .halftone-reveal { opacity: 0; }
+.crt-picture:has(.connect-view.gpu-active) { filter: none; }
+.crt-screen:has(.connect-view.gpu-active) > :is(.crt-texture, .crt-glass, .crt-lens, .crt-scanlines) { visibility: hidden; }

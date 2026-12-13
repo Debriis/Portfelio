@@ -4,9 +4,22 @@
     "role": "Creative Developer",
     "introduction": "Hey, I’m Ayush. I make games, websites, and mobile apps.",
     "supportingText": "I bring ideas to life through code, interaction, and a little experimentation. Explore my work, change the channel, and have a look around.",
-    "email": "",
+    "email": "dhimanayush947@gmail.com",
     "availability": "",
-    "socials": []
+    "socials": [
+      {
+        "label": "LinkedIn",
+        "url": "https://linkedin.com/in/ayushdh"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Debriis"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/shutup.ayushhhh/"
+      }
+    ]
   },
   "projects": [
     {
